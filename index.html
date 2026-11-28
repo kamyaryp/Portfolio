@@ -815,20 +815,18 @@ const STAT_ICONS = (() => {
   };
   const disc = (cx, cy, r) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
   const draw = {
-    // users: three people, the front one larger; a light runs over their heads in turn
+    // users: a crowd, a back row and a front row; a light passes from person to person
     users(p, t) {
-      const turn = Math.floor(t * 1.6) % 3;
-      const person = (cx, cy, r, k, front) => {
-        const sw = r * 2.1, top = cy + r + 1, bh = r * 1.9;
-        const body = (x, y) => y >= top && y <= top + bh && ((x - cx) / sw) ** 2 + ((y - top - bh) / bh) ** 2 <= 1;
-        const head = disc(cx, cy, r);
-        const [b, l, d] = front ? [3, 4, 2] : [1, 2, 0];
-        shape(p, body, 0, 0, 23, 23, b, l, d);
-        shape(p, head, 0, 0, 23, 23, b, l, d);
-        if (turn === k) { const hx = Math.round(cx - r * 0.4), hy = Math.round(cy - r * 0.5); p.put(hx, hy, S[3], 1); p.put(hx + 1, hy, S[2], 1); p.put(hx, hy + 1, S[1], 1); }
-      };
-      person(5.5, 8, 2.6, 0, false); person(18, 8, 2.6, 2, false);
-      person(11.75, 9, 3.3, 1, true);
+      const order = [3, 0, 4, 1, 2], on = order[Math.floor(t * 2) % order.length];
+      const people = [[8, 5, 2.3, 3.4, 5, true], [16, 5, 2.3, 3.4, 5, true], [4, 11.5, 2.7, 3.9, 7, false], [12, 11.5, 2.7, 3.9, 7, false], [20, 11.5, 2.7, 3.9, 7, false]];
+      people.forEach(([cx, hy, hr, bw, bh, back], i) => {
+        const by = hy + hr + 0.4;                                                     // shoulders start right under the head, square-ish
+        const head = disc(cx, hy, hr), body = (x, y) => y >= by && y <= by + bh && Math.abs((x - cx) / bw) ** 3 + Math.abs((y - by - bh) / bh) ** 1.6 <= 1;
+        const [bo, li, da] = back ? [1, 2, 0] : [3, 4, 2];
+        shape(p, body, 0, 0, 23, 23, back ? 1 : 2, li, da);
+        shape(p, head, 0, 0, 23, 23, bo, li, da);
+        if (i === on) { const hx = Math.round(cx - 1), hy0 = Math.round(hy - 1); p.put(hx, hy0, S[3], 1); p.put(hx + 1, hy0, S[2], 1); p.put(hx, hy0 + 1, S[2], 1); p.put(hx + 1, hy0 + 1, S[1], 1); }
+      });
     },
     // products: three stacked layers; the top one lifts and settles, a scan runs across it
     products(p, t) {
@@ -838,15 +836,16 @@ const STAT_ICONS = (() => {
       const sx = Math.floor((t * 9) % 30) - 3;                                        // a scan line across the top layer
       for (let y = 4; y <= 13; y++) { const x = sx + (y - 8); const inTop = Math.abs(x - 11.5) / 9 + Math.abs(y - (8.5 - lift)) / 4.5 <= 0.9; if (inTop) p.put(x, y, S[2], 1); }
     },
-    // domains: a 3 x 3 board of tiles; a few step up a tone, one carries the signal and hops around
+    // domains: a hub and its satellites, linked; a signal leaves the hub along one link at a time and lights the node it reaches
     domains(p, t) {
-      const slot = Math.floor(t * 1.4), on = (slot * 5 + 3) % 9;
-      for (let i = 0; i < 9; i++) {
-        const x0 = 2 + (i % 3) * 7, y0 = 2 + Math.floor(i / 3) * 7, sq = (x, y) => x >= x0 && x < x0 + 6 && y >= y0 && y < y0 + 6;
-        if (i === on) { for (let y = y0; y < y0 + 6; y++) for (let x = x0; x < x0 + 6; x++) p.put(x, y, y === y0 || x === x0 ? S[3] : x === x0 + 5 || y === y0 + 5 ? S[0] : S[1], 1); continue; }
-        const warm = ((i * 7 + slot * 3) % 9) < 2;
-        shape(p, sq, x0, y0, x0 + 5, y0 + 5, warm ? 3 : 1, warm ? 4 : 2, warm ? 2 : 0);
-      }
+      const hub = [11.5, 12], sats = [[3.5, 4], [19.5, 3.5], [21, 15.5], [12, 21], [2.5, 17]];
+      const T = 0.9, k = Math.floor(t / T) % sats.length, u = (t % T) / T;
+      for (const [x, y] of sats) p.line(hub[0], hub[1], x, y, P[1], 1);
+      const [tx, ty] = sats[k], hx = hub[0] + (tx - hub[0]) * Math.min(1, u * 1.4), hy = hub[1] + (ty - hub[1]) * Math.min(1, u * 1.4);
+      p.line(hub[0], hub[1], hx, hy, S[1], 1);
+      sats.forEach(([x, y], i) => { shape(p, disc(x, y, 2.3), 0, 0, 23, 23, 2, 4, 1); if (i === k && u > 0.7) { p.put(Math.round(x - 1), Math.round(y - 1), S[3], 1); p.put(Math.round(x), Math.round(y - 1), S[2], 1); p.put(Math.round(x - 1), Math.round(y), S[2], 1); p.put(Math.round(x), Math.round(y), S[1], 1); } });
+      shape(p, disc(hub[0], hub[1], 3.6), 0, 0, 23, 23, 3, 5, 2);
+      p.put(Math.round(hub[0]), Math.round(hub[1]), S[2], 1);
     },
     // countries: a globe turning; meridians slide across, a pin rides the surface
     countries(p, t) {
@@ -861,17 +860,21 @@ const STAT_ICONS = (() => {
       if (Math.sin(pa) > 0) { const x = Math.round(cx + pk * 8), y = Math.round(cy - 3); p.put(x, y, S[3], 1); p.put(x, y + 1, S[1], 1); p.put(x - 1, y + 1, S[2], 1); p.put(x + 1, y + 1, S[1], 1); p.put(x, y + 2, S[0], 1); }
       shape(p, (x, y) => { const d = (x - cx) ** 2 + (y - cy) ** 2; return d <= R * R && d > (R - 1) * (R - 1); }, 0, 0, 23, 23, 2, 4, 1);
     },
-    // years: a clock; the long hand ticks round, a signal dot runs the rim
+    // years: an hourglass; sand runs from the top bulb to the bottom, then it turns over
     years(p, t) {
-      const cx = 11.5, cy = 11.5, R = 10;
-      shape(p, disc(cx, cy, R), 0, 0, 23, 23, 0, 1, 0);
-      shape(p, (x, y) => { const d = (x - cx) ** 2 + (y - cy) ** 2; return d <= R * R && d > (R - 1.6) ** 2; }, 0, 0, 23, 23, 3, 4, 2);
-      for (let h = 0; h < 12; h += 3) { const a = h / 12 * TAU; p.put(Math.round(cx + Math.sin(a) * 6.5), Math.round(cy - Math.cos(a) * 6.5), P[3], 1); }
-      const step = Math.floor(t) % 60, am = step / 60 * TAU, ah = 0.33 * TAU;
-      p.line(Math.round(cx), Math.round(cy), Math.round(cx + Math.sin(ah) * 4), Math.round(cy - Math.cos(ah) * 4), P[3], 1);
-      p.line(Math.round(cx), Math.round(cy), Math.round(cx + Math.sin(am) * 7), Math.round(cy - Math.cos(am) * 7), P[5], 1);
-      p.put(Math.round(cx), Math.round(cy), S[2], 1);
-      const as = (t * 0.5 % 1) * TAU; p.put(Math.round(cx + Math.sin(as) * 8.6), Math.round(cy - Math.cos(as) * 8.6), S[2], 1);
+      const T = 6, ph = (t % T) / T, flip = ph > 0.92;                                // run for most of the cycle, a quick turn at the end
+      const frame = (x, y) => (y === 1 || y === 22) && x >= 4 && x <= 19;
+      const inside = (x, y, top) => { const yy = top ? y - 3 : 20 - y; if (yy < 0 || yy > 7) return false; const hw = 7 - yy * 0.85; return Math.abs(x - 11.5) <= hw; };
+      for (let x = 4; x <= 19; x++) { p.put(x, 1, P[4], 1); p.put(x, 2, P[2], 1); p.put(x, 21, P[3], 1); p.put(x, 22, P[1], 1); }
+      for (let y = 3; y <= 20; y++) {                                                 // the glass: a thin outline
+        const yy = y <= 11 ? y - 3 : 20 - y, hw = Math.max(0.6, 7 - yy * 0.85);
+        p.put(Math.round(11.5 - hw - 0.5), y, P[3], 1); p.put(Math.round(11.5 + hw + 0.5), y, P[2], 1);
+      }
+      const run = flip ? 1 : Math.min(1, ph / 0.92);
+      const topRows = Math.round((1 - run) * 6), botRows = Math.round(run * 6);
+      for (let y = 3; y <= 11; y++) for (let x = 5; x <= 18; x++) if (inside(x, y, true) && y >= 11 - topRows) p.put(x, y, y === 11 - topRows ? S[2] : P[3], 1);
+      for (let y = 12; y <= 20; y++) for (let x = 5; x <= 18; x++) if (inside(x, y, false) && y > 20 - botRows) p.put(x, y, y === 21 - botRows ? P[4] : P[2], 1);
+      if (!flip && run < 1) for (let y = 12; y <= 20 - botRows; y++) if ((y + Math.floor(t * 10)) % 2) p.put(11 + (y % 2), y, S[2], 1);   // the falling stream
     }
   };
   return draw;
