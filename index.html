@@ -689,7 +689,14 @@ body { overflow-x: clip; }
 /* company marks: pixel-art versions of each company's logo, on the ground colour of its own source image */
 .vg-row__logo { grid-row: 1 / span 2; align-self: center; position: relative; width: 64px; height: 64px; background: var(--tile, var(--surface-2)); border: 1px solid var(--tile, transparent); border-radius: var(--radius); }
 .vg-row__logo::before { content: ""; position: absolute; inset: 0; margin: auto; width: calc(var(--lw) * 1.5px); height: calc(var(--lh) * 1.5px); inset: round(down, calc((100% - var(--lh) * 1.5px) / 2), 1px) auto auto round(down, calc((100% - var(--lw) * 1.5px) / 2 + var(--dx, 0) * 1.5px), 1px); /* whole-pixel offsets keep the art pixels crisp; --dx nudges a mark for optical centre */ background: var(--logo) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
-.vg-row__domain, .vg-row__co { grid-column: 2; }
+.vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
+/* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; a current role's years carry the signal */
+.vg-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tag { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: 5px 7px 4px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vg-tags .tag { max-width: 100%; }
+.tag.is-role { background: var(--fg); border-color: var(--fg); color: var(--bg); font-weight: 700; }   /* the role leads: a filled chip */
+@media (max-width: 900px) { .vg-tags .tag { white-space: normal; line-height: 1.25; } }
+.tag.is-now { color: #74AAFF; border-color: color-mix(in srgb, var(--signal) 55%, transparent); background: color-mix(in srgb, var(--signal) 14%, transparent); }
 .vg-row__domain { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.1; color: var(--fg); }
 .vg-row__co { font-family: var(--font-body); font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
 .vg-row__co span { white-space: nowrap; } /* wrap only at the divider */
@@ -974,11 +981,6 @@ const STAT_ICONS = (() => {
       <section class="about-table" id="about-section" aria-label="Experience">
         <div class="card-panel" data-reveal>
           <figure class="vgraph" id="vgraph" aria-label="Timeline of roles, one square per quarter, from late 2017 to now.">
-            <div class="vg-head" aria-hidden="true">
-              <span class="label">Experiences</span>
-              <div class="vgraph__axis" id="vgraph-axis"></div>
-              <span class="label">Time</span>
-            </div>
             <div class="vgraph__rows" id="vgraph-rows"></div>
           </figure>
         </div>
@@ -2068,7 +2070,7 @@ const STAT_ICONS = (() => {
     }
     const row = document.createElement('div');
     row.className = 'vg-row';
-    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}</span><span class="vg-row__co"><span>${x.role}${x.d ? ',' : ''}</span>${x.d ? ` <wbr><span>${x.d}</span>` : ''}</span></span>`;
+    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}</span><span class="vg-tags"><span class="tag is-role">${x.role}</span>${x.d ? `<span class="tag">${x.d}</span>` : ''}${dated ? `<span class="tag${x.e ? '' : ' is-now'}">${parse(x.s)[0]}–${x.e ? parse(x.e)[0] : 'Now'}</span>` : ''}</span></span>`;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${N} 1`);
     svg.setAttribute('aria-hidden', 'true');
@@ -2086,7 +2088,7 @@ const STAT_ICONS = (() => {
     row.append(t);
     rowsEl.append(row);
   }
-  for (let y = START[0] + 1; y <= now.getFullYear(); y++) {
+  if (axis) for (let y = START[0] + 1; y <= now.getFullYear(); y++) {
     const s = document.createElement('span');
     // each year label starts where that year's first square starts
     s.style.left = ((Math.floor(idx(y, 1) / 3) + (1 - SQ) / 2) / N) * 100 + '%';
