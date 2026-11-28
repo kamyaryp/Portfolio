@@ -719,7 +719,7 @@ body { overflow-x: clip; }
   .bio__lead, .bio__text, .bio__facts { grid-column: 1 / -1; grid-row: auto; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats .stat:nth-child(n) { grid-column: auto; }
-  .stats .stat:first-child { grid-column: 1 / -1; }
+  .stats .stat:last-child { grid-column: 1 / -1; }
   .about-block { padding-top: 80px; }
   .card-panel { padding: 4px 18px 6px; }
   .vg-row { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 14px; }
@@ -863,11 +863,11 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       <!-- 2 · Numbers. Users: sum of the published figures only (Digikala, AbanTether, Gala); other products add to the "+" -->
       <section class="about-stats" aria-label="In numbers">
         <div class="stats" data-reveal>
-          <div class="stat"><div class="card-head"><span class="hud-idx">01</span><span class="hud">Experience</span></div><div class="stat__body"><span class="stat__num">9+</span><span class="stat__what">years of experience</span><span class="stat__src">Since 2017, from EasyBimeh to Digikala</span></div></div>
-          <div class="stat"><div class="card-head"><span class="hud-idx">02</span><span class="hud">Reach</span></div><div class="stat__body"><span class="stat__num">5.7M+</span><span class="stat__what">users reached</span><span class="stat__src">Digikala 1.9M, AbanTether 2.5M, Gala 1.3M</span></div></div>
-          <div class="stat"><div class="card-head"><span class="hud-idx">03</span><span class="hud">Output</span></div><div class="stat__body"><span class="stat__num">98</span><span class="stat__what">products</span><span class="stat__src">across 7 roles and 3 partnerships</span></div></div>
-          <div class="stat"><div class="card-head"><span class="hud-idx">04</span><span class="hud">Range</span></div><div class="stat__body"><span class="stat__num">14</span><span class="stat__what">product domains</span><span class="stat__src">Commerce, crypto, Web3, SaaS, system design and more</span></div></div>
-          <div class="stat"><div class="card-head"><span class="hud-idx">05</span><span class="hud">Footprint</span></div><div class="stat__body"><span class="stat__num">6</span><span class="stat__what">countries</span><span class="stat__src">Iran, UAE, Germany, Portugal, USA, Armenia</span></div></div>
+          <div class="stat"><div class="card-head"><span class="hud">users reached</span></div><div class="stat__body"><span class="stat__num">5.7M+</span><span class="stat__src">Digikala 1.9M, AbanTether 2.5M, Gala 1.3M</span></div></div>
+          <div class="stat"><div class="card-head"><span class="hud">products</span></div><div class="stat__body"><span class="stat__num">98</span><span class="stat__src">across 7 roles and 3 partnerships</span></div></div>
+          <div class="stat"><div class="card-head"><span class="hud">product domains</span></div><div class="stat__body"><span class="stat__num">14</span><span class="stat__src">Commerce, crypto, Web3, SaaS, system design and more</span></div></div>
+          <div class="stat"><div class="card-head"><span class="hud">countries</span></div><div class="stat__body"><span class="stat__num">6</span><span class="stat__src">Iran, UAE, Germany, Portugal, USA, Armenia</span></div></div>
+          <div class="stat"><div class="card-head"><span class="hud">years of experience</span></div><div class="stat__body"><span class="stat__num">9+</span><span class="stat__src">Since 2017, from EasyBimeh to Digikala</span></div></div>
         </div>
       </section>
 
