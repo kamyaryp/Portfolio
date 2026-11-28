@@ -675,7 +675,7 @@ body { overflow-x: clip; }
 
 /* Experience timeline: a table of roles. Type sets the scale: a square is as tall as the company name's capitals,
    and every row shares one rhythm (company, role line, track, duration on a common centre line). */
-.vgraph { margin: 0; min-width: 0; --vg-label: 27rem; --vg-dur: 5rem; --vg-gap: 32px; }
+.vgraph { margin: 0; min-width: 0; --vg-label: 30rem;   /* wide enough for the longest tag line (Digikala's) */ --vg-dur: 5rem; --vg-gap: 32px; }
 .vg-head, .vg-row { display: grid; grid-template-columns: minmax(0, var(--vg-label)) minmax(0, 1fr) var(--vg-dur); column-gap: var(--vg-gap); align-items: center; }
 .vg-head { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
 .vg-foot { border-bottom: 0; border-top: 1px solid var(--line); padding: 16px 0 14px; }   /* the years, under the table */
@@ -693,7 +693,7 @@ body { overflow-x: clip; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
 .vg-tags { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }   /* one line; a tag that runs out of room ends in an ellipsis */
-.tag { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: 5px 7px 4px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tag { display: inline-flex; align-items: center; height: 22px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: 0 7px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .vg-tags .tag { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vg-tags .tag.is-role { flex: none; max-width: 100%; }
 .tag.is-role { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 50%, transparent); background: color-mix(in srgb, var(--fg) 7%, transparent); }   /* the role leads: whiter type and edge */
@@ -722,7 +722,7 @@ body { overflow-x: clip; }
   .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .stat { grid-column: span 2; }
   .stat:nth-child(n + 4) { grid-column: span 3; }
-  .vgraph { --vg-label: 19rem; --vg-gap: 24px; }
+  .vgraph { --vg-label: 30rem; --vg-gap: 24px; }
 }
 @media (max-width: 900px) {
   .bio__lead, .bio__text, .bio__facts { grid-column: 1 / -1; grid-row: auto; }
