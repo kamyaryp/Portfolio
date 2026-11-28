@@ -678,6 +678,7 @@ body { overflow-x: clip; }
 .vgraph { margin: 0; min-width: 0; --vg-label: 27rem; --vg-dur: 5rem; --vg-gap: 32px; }
 .vg-head, .vg-row { display: grid; grid-template-columns: minmax(0, var(--vg-label)) minmax(0, 1fr) var(--vg-dur); column-gap: var(--vg-gap); align-items: center; }
 .vg-head { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+.vg-foot { border-bottom: 0; border-top: 1px solid var(--line); padding: 16px 0 14px; }   /* the years, under the table */
 #view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
 .vg-head .label:last-child { text-align: right; }
 .vgraph__axis { position: relative; height: 1em; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1; }
@@ -691,11 +692,11 @@ body { overflow-x: clip; }
 .vg-row__logo::before { content: ""; position: absolute; inset: 0; margin: auto; width: calc(var(--lw) * 1.5px); height: calc(var(--lh) * 1.5px); inset: round(down, calc((100% - var(--lh) * 1.5px) / 2), 1px) auto auto round(down, calc((100% - var(--lw) * 1.5px) / 2 + var(--dx, 0) * 1.5px), 1px); /* whole-pixel offsets keep the art pixels crisp; --dx nudges a mark for optical centre */ background: var(--logo) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
-.vg-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.vg-tags { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }   /* one line; a tag that runs out of room ends in an ellipsis */
 .tag { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: 5px 7px 4px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.vg-tags .tag { max-width: 100%; }
+.vg-tags .tag { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vg-tags .tag.is-role { flex: none; max-width: 100%; }
 .tag.is-role { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 50%, transparent); background: color-mix(in srgb, var(--fg) 7%, transparent); }   /* the role leads: whiter type and edge */
-@media (max-width: 900px) { .vg-tags .tag { white-space: normal; line-height: 1.25; } }
 .vg-row__domain { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.1; color: var(--fg); }
 .vg-row__co { font-family: var(--font-body); font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
 .vg-row__co span { white-space: nowrap; } /* wrap only at the divider */
@@ -731,8 +732,14 @@ body { overflow-x: clip; }
   .about-block { padding-top: 80px; }
   .card-panel { padding: 4px 18px 6px; }
   .vg-row { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 14px; }
-  .vg-row svg { grid-column: 1 / -1; grid-row: 2; }
+  .vg-row__label { grid-column: 1 / -1; }                       /* the name and tags get the full width; the track and its duration share the line below */
+  .vg-row svg { grid-column: 1; grid-row: 2; }
+  .vg-row__dur { grid-column: 2; grid-row: 2; }
   .vg-head { grid-template-columns: minmax(0, 1fr); }
+  .vg-foot { grid-template-columns: minmax(0, 1fr) 4.5rem; }
+  .vg-foot > span:first-child { display: none; }
+  .vg-foot .vgraph__axis span:nth-child(even):not(.is-now) { display: none; }   /* every other year on a phone */
+  .vg-tags .tag { letter-spacing: 0.06em; }
   .vg-head .label { display: none; }
   .vg-row__label { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; }
   .vg-row__logo { width: 56px; height: 56px; }
@@ -981,6 +988,11 @@ const STAT_ICONS = (() => {
         <div class="card-panel" data-reveal>
           <figure class="vgraph" id="vgraph" aria-label="Timeline of roles, one square per quarter, from late 2017 to now.">
             <div class="vgraph__rows" id="vgraph-rows"></div>
+            <div class="vg-head vg-foot" aria-hidden="true">
+              <span></span>
+              <div class="vgraph__axis" id="vgraph-axis"></div>
+              <span></span>
+            </div>
           </figure>
         </div>
       </section>
@@ -2069,7 +2081,7 @@ const STAT_ICONS = (() => {
     }
     const row = document.createElement('div');
     row.className = 'vg-row';
-    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}</span><span class="vg-tags"><span class="tag is-role">${x.role}</span>${x.d ? `<span class="tag">${x.d}</span>` : ''}${dated ? `<span class="tag${x.e ? '' : ' is-now'}">${parse(x.s)[0]}–${x.e ? parse(x.e)[0] : 'Now'}</span>` : ''}</span></span>`;
+    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}</span><span class="vg-tags"><span class="tag is-role">${x.role}</span>${x.d ? `<span class="tag">${x.d}</span>` : ''}</span></span>`;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${N} 1`);
     svg.setAttribute('aria-hidden', 'true');
