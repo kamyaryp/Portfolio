@@ -1929,8 +1929,9 @@ const STAT_ICONS = (() => {
     const batch = new Map();
     const put = (col, c, r) => { let l = batch.get(col); if (!l) batch.set(col, l = []); l.push(c, r); };
     const SIL = ['#151413', '#191816'].map(hex);                     // the land's unlit body (a step above the page)
-    const LIT = ['#34322f', '#45433f', '#5c5954', '#7a7670', '#9a968f'].map(hex);   // lit pixels, the portrait's greys at map strength
-    const SPECK = hex('#24221f');
+    const LIT = ['#34322f', '#45433f', '#5c5954', '#7a7670', '#9a968f'].map(hex);   // lit pixels in the countries worked with, the portrait's greys
+    const DIM = ['#211f1d', '#282624', '#302e2b', '#3b3935'].map(hex);              // lit pixels everywhere else: kept low so the routes read on top
+    const SPECK = hex('#1c1a18');
     for (let r = 0; r < MAP.rows; r++) {
       if (!show[r]) continue;
       const fade = 1 - dark[r];
@@ -1944,9 +1945,8 @@ const STAT_ICONS = (() => {
         const h = hash(c, r);
         if (h < dens) {
           const k = hash(c + 911, r + 37);
-          let t = lit ? 3 : k < 0.18 ? 2 : k < 0.6 ? 1 : 0;
-          if (wk) t += 1;
-          put(LIT[Math.min(4, t)], c, r);
+          const t = lit ? 3 : k < 0.18 ? 2 : k < 0.6 ? 1 : 0;
+          put(wk ? LIT[Math.min(4, t + 1)] : DIM[t], c, r);
         } else if (fade > 0.05) put(SIL[wk ? 1 : 0], c, r);
       }
     }
