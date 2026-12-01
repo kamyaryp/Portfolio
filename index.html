@@ -74,7 +74,8 @@ img { max-width: 100%; }
   --container: 1280px;
   --cols: 12;
   --gutter: 24px;
-  --radius: 7px;        /* softly rounded cards */
+  --radius: 10px;       /* cards, as on the source */
+  --radius-sm: 7px;     /* tiles and small surfaces */
   --pill: 999px;
   --space: 8px;
   /* spacing steps taken from aonnoysengupta.com: chips 6, small gaps 8 / 10 / 14, card insets 22 / 28, gaps 30, blocks 96 / 120 */
@@ -562,10 +563,11 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 /* stroke and fill: bodies are the page colour inside a full hairline, title bars are filled; the open tab takes the body
    colour and cuts through the bar's bottom stroke, so it reads as one piece with the card below */
 .case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
-.ed-bar { display: flex; height: 46px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.ed-tab, .card-title { display: inline-flex; align-items: center; gap: 10px; padding: 0 var(--pad-card); font-size: 0.9375rem; font-weight: 400; color: var(--fg); white-space: nowrap; min-width: 0; }   /* a card's title: the signal dot and the name, set in the filled title bar */
+.ed-bar { display: flex; align-items: center; height: 55px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.ed-tab, .card-title { display: inline-flex; align-items: center; padding: 0 var(--pad-card);   /* lines up with the card's content */ font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); text-transform: lowercase; white-space: nowrap; min-width: 0; }   /* a card's title reads as a code comment */
+.ed-tab::before, .card-title::before { content: "// "; white-space: pre; }
 .ed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
-.ed-file { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); text-transform: lowercase; }
+.ed-file { margin-left: auto; padding: 0 var(--pad-card); font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-transform: lowercase; }
 .ed-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .case-card .case-card__body { grid-column: auto; padding: var(--pad-card-y) var(--pad-card) var(--pad-card) 16px; border-right: 1px solid var(--line); gap: 0; }
 .ed-lines { list-style: none; margin: 0; padding: 0; counter-reset: ln; display: grid; gap: 22px; }
@@ -653,7 +655,7 @@ body { overflow-x: clip; }
 /* key numbers: four cards */
 .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .stat { display: grid; grid-template-rows: auto 1fr; min-width: 0; background: var(--bg); }
-.card-bar { display: flex; align-items: center; min-height: 46px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
+.card-bar { display: flex; align-items: center; min-height: 55px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 .card-bar .card-title { overflow: hidden; text-overflow: ellipsis; }
 .stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; image-rendering: pixelated; }
 .stat__body { display: grid; gap: 8px; align-content: start; padding: var(--pad-card-y) var(--pad-card) var(--pad-card); min-width: 0; }
@@ -714,19 +716,19 @@ body { overflow-x: clip; }
 .vgraph { margin: 0; min-width: 0; --vg-label: 32rem;   /* wide enough for the longest tag line (Digikala's) */ --vg-dur: 5rem; --vg-gap: 32px; }
 .vg-head, .vg-row { display: grid; grid-template-columns: minmax(0, var(--vg-label)) minmax(0, 1fr) var(--vg-dur); column-gap: var(--vg-gap); align-items: center; }
 .vg-head { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
-.vg-bar { grid-template-columns: minmax(0, calc(var(--vg-label) + var(--pad-card))) minmax(0, 1fr) var(--vg-dur); min-height: 46px; padding: 0 var(--pad-card) 0 0; margin-inline: calc(-1 * var(--pad-card)); background: var(--surface); border-bottom: 1px solid var(--line); }   /* a filled title bar, like an editor's tab strip */
+.vg-bar { grid-template-columns: minmax(0, calc(var(--vg-label) + var(--pad-card))) minmax(0, 1fr) var(--vg-dur); min-height: 55px; padding: 0 var(--pad-card) 0 0; margin-inline: calc(-1 * var(--pad-card)); background: var(--surface); border-bottom: 1px solid var(--line); }   /* a filled title bar, like an editor's tab strip */
 .vg-tab { justify-self: start; align-self: stretch; }
-.vg-time { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); text-align: right; }
+.vg-time { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-align: right; }
 #view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
 .vg-head .label:last-child { text-align: right; }
 .vgraph__axis { position: relative; height: 1em; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; }
 .vgraph__axis span { position: absolute; top: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .vgraph__axis span.is-now { color: var(--fg); }
-.vg-row { padding: var(--pad-card-y) 0; border-bottom: 1px solid var(--line); }
+.vg-row { padding: var(--pad-card-y) var(--pad-card); margin-inline: calc(-1 * var(--pad-card)); border-bottom: 1px solid var(--line); }   /* full-width dividers */
 .vg-row:last-child { border-bottom: 0; }
 .vg-row__label { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr 20px; gap: 8px 16px; min-width: 0; }   /* the logo sets the height; the tags sit on its bottom line, the name just above */
 /* company marks: pixel-art versions of each company's logo, on the ground colour of its own source image */
-.vg-row__logo { grid-row: 1 / span 2; align-self: center; position: relative; width: 64px; height: 64px; background: var(--tile, var(--surface-2)); border: 1px solid var(--tile, transparent); border-radius: var(--radius); }
+.vg-row__logo { grid-row: 1 / span 2; align-self: center; position: relative; width: 64px; height: 64px; background: var(--tile, var(--surface-2)); border: 1px solid var(--tile, transparent); border-radius: var(--radius-sm); }
 .vg-row__logo::before { content: ""; position: absolute; inset: 0; margin: auto; width: calc(var(--lw) * 1.5px); height: calc(var(--lh) * 1.5px); inset: round(down, calc((100% - var(--lh) * 1.5px) / 2), 1px) auto auto round(down, calc((100% - var(--lw) * 1.5px) / 2 + var(--dx, 0) * 1.5px), 1px); /* whole-pixel offsets keep the art pixels crisp; --dx nudges a mark for optical centre */ background: var(--logo) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
@@ -768,8 +770,7 @@ body { overflow-x: clip; }
   .stats .stat:nth-child(n) { grid-column: auto; }
   .stats .stat:last-child { grid-column: 1 / -1; }
   .stats .card-bar { padding-block: 12px; min-height: 68px; }   /* room for a two-line title, so the bars in a row match */
-  .stats .card-title { padding: 0 16px; font-size: 0.875rem; white-space: normal; line-height: 1.3; align-items: flex-start; overflow: visible; }
-  .stats .card-title .ed-dot { flex: none; margin-top: 0.45em; }
+  .stats .card-title { padding: 0 16px; font-size: 0.8125rem; white-space: normal; line-height: 1.35; align-items: flex-start; overflow: visible; }
   .stats .stat__body { padding: 18px 16px 22px; }
   .about-block { padding-top: 80px; }
   .card-panel { --pad-card: 18px; padding: 0 var(--pad-card); }
@@ -779,10 +780,10 @@ body { overflow-x: clip; }
   .vg-row__dur { grid-column: 2; grid-row: 2; }
   .vg-head { grid-template-columns: minmax(0, 1fr); }
   .vg-bar { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 0; padding-right: var(--pad-card); }
-  .vg-bar .vg-tab { grid-column: 1; grid-row: 1; min-height: 46px; }
+  .vg-bar .vg-tab { grid-column: 1; grid-row: 1; min-height: 55px; }
   .vg-bar .vg-time { grid-column: 2; grid-row: 1; }
   .vg-bar .vgraph__axis { grid-column: 1; grid-row: 2; margin: 14px 0 12px var(--pad-card); }
-  .vg-bar .vg-tab { min-height: 46px; }
+
   .vg-bar .vgraph__axis span:nth-child(even):not(.is-now) { display: none; }   /* every other year on a phone */
   .vg-head .label { display: none; }
   .vg-row__label { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; }
@@ -987,7 +988,7 @@ const STAT_ICONS = (() => {
         </div>
 
         <a class="case-card" href="#djoid">
-          <div class="ed-bar"><span class="ed-tab"><i class="ed-dot" aria-hidden="true"></i>Djoid<span class="ed-file">Case study · 2025</span></span></div>
+          <div class="ed-bar"><span class="ed-tab">Djoid</span><span class="ed-file">Case study · 2025</span></div>
           <div class="ed-body">
             <div class="case-card__body" data-reveal>
               <ol class="ed-lines">
@@ -1023,11 +1024,11 @@ const STAT_ICONS = (() => {
       <!-- 2 · Numbers -->
       <section class="about-stats" aria-label="In numbers">
         <div class="stats" data-reveal>
-          <div class="stat"><div class="card-bar"><span class="card-title"><i class="ed-dot" aria-hidden="true"></i>Users Reached</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="users" aria-hidden="true"></canvas><span class="stat__num">68M+</span><span class="stat__src">People who use products I helped design.</span></div></div>
-          <div class="stat"><div class="card-bar"><span class="card-title"><i class="ed-dot" aria-hidden="true"></i>Products Designed</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="products" aria-hidden="true"></canvas><span class="stat__num">100+</span><span class="stat__src">Across 7 roles and 3 design partnerships.</span></div></div>
-          <div class="stat"><div class="card-bar"><span class="card-title"><i class="ed-dot" aria-hidden="true"></i>Product Domains</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="domains" aria-hidden="true"></canvas><span class="stat__num">14</span><span class="stat__src">From online groceries to crypto wallets.</span></div></div>
-          <div class="stat"><div class="card-bar"><span class="card-title"><i class="ed-dot" aria-hidden="true"></i>Countries Represented</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="countries" aria-hidden="true"></canvas><span class="stat__num">6</span><span class="stat__src">My teams worked together on-site and remotely.</span></div></div>
-          <div class="stat"><div class="card-bar"><span class="card-title"><i class="ed-dot" aria-hidden="true"></i>Years of Experience</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="years" aria-hidden="true"></canvas><span class="stat__num">9+</span><span class="stat__src">Designing digital products since 2017.</span></div></div>
+          <div class="stat"><div class="card-bar"><span class="card-title">Users Reached</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="users" aria-hidden="true"></canvas><span class="stat__num">68M+</span><span class="stat__src">People who use products I helped design.</span></div></div>
+          <div class="stat"><div class="card-bar"><span class="card-title">Products Designed</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="products" aria-hidden="true"></canvas><span class="stat__num">100+</span><span class="stat__src">Across 7 roles and 3 design partnerships.</span></div></div>
+          <div class="stat"><div class="card-bar"><span class="card-title">Product Domains</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="domains" aria-hidden="true"></canvas><span class="stat__num">14</span><span class="stat__src">From online groceries to crypto wallets.</span></div></div>
+          <div class="stat"><div class="card-bar"><span class="card-title">Countries Represented</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="countries" aria-hidden="true"></canvas><span class="stat__num">6</span><span class="stat__src">My teams worked together on-site and remotely.</span></div></div>
+          <div class="stat"><div class="card-bar"><span class="card-title">Years of Experience</span></div><div class="stat__body"><canvas class="stat__icon" width="24" height="24" data-icon="years" aria-hidden="true"></canvas><span class="stat__num">9+</span><span class="stat__src">Designing digital products since 2017.</span></div></div>
         </div>
       </section>
 
@@ -1036,7 +1037,7 @@ const STAT_ICONS = (() => {
         <div class="card-panel" data-reveal>
           <figure class="vgraph" id="vgraph" aria-label="Timeline of roles, one square per quarter, from late 2017 to now.">
             <div class="vg-head vg-bar" aria-hidden="true">
-              <span class="ed-tab vg-tab"><i class="ed-dot"></i>Experiences</span>
+              <span class="ed-tab vg-tab">Experiences</span>
               <div class="vgraph__axis" id="vgraph-axis"></div>
               <span class="vg-time">Time</span>
             </div>
