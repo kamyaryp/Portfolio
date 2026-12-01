@@ -1880,6 +1880,8 @@ const STAT_ICONS = (() => {
   const landMask = new Uint8Array(MAP.cols * MAP.rows);
   for (let i = 0; i < landRuns.length; i += 3) landMask.fill(1, landRuns[i] * MAP.cols + landRuns[i + 1], landRuns[i] * MAP.cols + landRuns[i + 1] + landRuns[i + 2]);
   const isLand = (c, r) => c >= 0 && r >= 0 && c < MAP.cols && r < MAP.rows && landMask[r * MAP.cols + c] === 1;
+  const workedMask = new Uint8Array(MAP.cols * MAP.rows);
+  for (const wk of worked) for (let i = 0; i < wk.runs.length; i += 3) workedMask.fill(1, wk.runs[i] * MAP.cols + wk.runs[i + 1], wk.runs[i] * MAP.cols + wk.runs[i + 1] + wk.runs[i + 2]);
   const css = (n) => `rgb(${n & 255},${(n >>> 8) & 255},${(n >>> 16) & 255})`;
 
   const paint = () => {
@@ -1920,27 +1922,35 @@ const STAT_ICONS = (() => {
       if (t !== last) { g.fillStyle = css(t); last = t; }
       g.fillRect(x, y, size, size);
     };
-    // sea: one faint dot per degree, an even texture everywhere
-    const seaStep = Math.round(U), SEAC = hex(SEA);
-    for (let r = 2; r < MAP.rows; r += seaStep) if (show[r]) for (let c = 2; c < MAP.cols; c += seaStep) if (!isLand(c, r)) dot(SEAC, c, r, Math.round(c * cs), Math.round(r * cs));
-    // a land dot's tone: terrain picks between the two body tones (dithered, hard steps); coasts facing the
-    // light (north-west) take the lit tone, coasts facing away the shadow tone, so each landmass has an edge
-    const tone = (ramp, c, r) => {
-      if (!isLand(c, r - 1) || !isLand(c - 1, r)) return ramp[3];
-      if (!isLand(c, r + 1) || !isLand(c + 1, r)) return ramp[0];
-      const v = 1 + terrain(c, r), i = Math.floor(v), f = v - i;
-      return ramp[Math.min(2, (B8[(r & 7) * 8 + (c & 7)] + 0.5) / 64 < f ? i + 1 : i)];
-    };
-    const runs = (list, ramp) => {
-      for (let i = 0; i < list.length; i += 3) {
-        const r = list[i];
-        if (!show[r]) continue;
-        const y = Math.round(r * cs) + off;
-        for (let c = list[i + 1], e = c + list[i + 2]; c < e; c++) dot(tone(ramp, c, r), c, r, Math.round(c * cs) + off, y);
+    // stippled like the portrait: every cell is a solid square pixel (no gaps), and tone comes from how many cells are lit.
+    // Land is a dark silhouette sprinkled with lit pixels; the density rises on coasts facing the light (north-west),
+    // in the countries worked with, and with the terrain; towards the cards the density thins out, the way the portrait dissolves
+    const px = (c, r) => { const x0 = Math.round(c * cs), y0 = Math.round(r * cs); g.fillRect(x0, y0, Math.round((c + 1) * cs) - x0, Math.round((r + 1) * cs) - y0); };
+    const batch = new Map();
+    const put = (col, c, r) => { let l = batch.get(col); if (!l) batch.set(col, l = []); l.push(c, r); };
+    const SIL = ['#151413', '#191816'].map(hex);                     // the land's unlit body (a step above the page)
+    const LIT = ['#34322f', '#45433f', '#5c5954', '#7a7670', '#9a968f'].map(hex);   // lit pixels, the portrait's greys at map strength
+    const SPECK = hex('#24221f');
+    for (let r = 0; r < MAP.rows; r++) {
+      if (!show[r]) continue;
+      const fade = 1 - dark[r];
+      for (let c = 0; c < MAP.cols; c++) {
+        const i = r * MAP.cols + c;
+        if (!landMask[i]) { if (fade > 0.2 && hash(c * 3 + 1, r * 5 + 2) < 0.012 * fade) put(SPECK, c, r); continue; }   // the sea: a faint scatter
+        const lit = !isLand(c, r - 1) || !isLand(c - 1, r), shade = !isLand(c, r + 1) || !isLand(c + 1, r), wk = workedMask[i];
+        let dens = lit ? 0.9 : shade ? 0.16 : 0.2 + 0.32 * terrain(c, r);
+        if (wk) dens = Math.min(1, dens + 0.28);
+        dens *= fade;
+        const h = hash(c, r);
+        if (h < dens) {
+          const k = hash(c + 911, r + 37);
+          let t = lit ? 3 : k < 0.18 ? 2 : k < 0.6 ? 1 : 0;
+          if (wk) t += 1;
+          put(LIT[Math.min(4, t)], c, r);
+        } else if (fade > 0.05) put(SIL[wk ? 1 : 0], c, r);
       }
-    };
-    runs(landRuns, LAND);
-    for (const wk of worked) runs(wk.runs, WORK);   // the theme's neutral, no city hue
+    }
+    for (const [col, l] of batch) { const t = col === BG ? col : mix(col, BG, 0); g.fillStyle = css(t); for (let k = 0; k < l.length; k += 2) px(l[k], l[k + 1]); }
   };
 
   // ---- live layer: a pixelfx frame on the same quarter-degree grid as the land dots ----
@@ -2061,7 +2071,7 @@ const STAT_ICONS = (() => {
     const lowest = labels.length ? Math.max(...labels.map((r) => r.bottom - ir.top)) : 0;
     // where the cards start: 48px under Atlanta's label (other labels just stay clear)
     const cards = Math.min(full, Math.max(box('atlanta', ir, full).bottom + 48, lowest + 12));
-    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - 160) };   // the fade starts 160px above the cards
+    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - Math.min(160, (cards - top) * 0.35)) };   // the fade starts up to 160px above the cards (less on a small map)
     // arcs may bend up to just under the visible top edge (in half-degree art pixels)
     buildRoutes((top / w) * FW + 3);
     inner.style.transform = `translateY(${-top}px)`;
