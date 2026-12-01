@@ -2069,7 +2069,9 @@ const STAT_ICONS = (() => {
     const lowest = labels.length ? Math.max(...labels.map((r) => r.bottom - ir.top)) : 0;
     // where the cards start: 48px under Atlanta's label (other labels just stay clear)
     const cards = Math.min(full, Math.max(box('atlanta', ir, full).bottom + 48, lowest + 12));
-    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - Math.min(160, (cards - top) * 0.35)), fadeTo: cards + 8 };   // the fade starts up to 160px above the cards (less on a small map)
+    // the fade reaches the page colour halfway between the stat cards and the experience card, so it eases out behind the cards
+    const statsEl = document.querySelector('.about-stats'), gapBelow = parseFloat(getComputedStyle(document.querySelector('.about-table') || document.body).marginTop) || 0;
+    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - Math.min(160, (cards - top) * 0.35)), fadeTo: cards + (statsEl ? statsEl.offsetHeight : 0) + gapBelow / 2 };   // the fade starts up to 160px above the cards (less on a small map)
     // arcs may bend up to just under the visible top edge (in half-degree art pixels)
     buildRoutes((top / w) * FW + 3);
     inner.style.transform = `translateY(${-top}px)`;
