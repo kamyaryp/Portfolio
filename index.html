@@ -1897,7 +1897,7 @@ const STAT_ICONS = (() => {
     const cssCell = w / MAP.cols;
     // top: a clean cut under the top bar. bottom: full strength down to the fade line above the cards, then every dot steps
     // darker towards the page colour (5 hard steps, dithered between neighbours), no overlay, no thinning
-    const r0 = crop.top / cssCell, rs = (crop.fadeFrom || MAP.rows * cssCell) / cssCell, r1 = MAP.rows;
+    const r0 = crop.top / cssCell, rs = (crop.fadeFrom || MAP.rows * cssCell) / cssCell, r1 = crop.fadeTo ? crop.fadeTo / cssCell : MAP.rows;   // dark by the time it reaches the cards
     const show = new Uint8Array(MAP.rows), dark = new Float32Array(MAP.rows);
     for (let r = 0; r < MAP.rows; r++) {
       show[r] = r + 0.5 >= r0 ? 1 : 0;
@@ -1924,7 +1924,7 @@ const STAT_ICONS = (() => {
     };
     // stippled like the portrait: every cell is a solid square pixel (no gaps), and tone comes from how many cells are lit.
     // Land is a dark silhouette sprinkled with lit pixels; the density rises on coasts facing the light (north-west),
-    // in the countries worked with, and with the terrain; towards the cards the density thins out, the way the portrait dissolves
+    // in the countries worked with, and with the terrain; towards the cards every pixel steps darker to the page colour (5 hard steps, dithered between neighbours), no overlay
     const px = (c, r) => { const x0 = Math.round(c * cs), y0 = Math.round(r * cs); g.fillRect(x0, y0, Math.round((c + 1) * cs) - x0, Math.round((r + 1) * cs) - y0); };
     const batch = new Map();
     const put = (col, c, r) => { let l = batch.get(col); if (!l) batch.set(col, l = []); l.push(c, r); };
@@ -1934,23 +1934,21 @@ const STAT_ICONS = (() => {
     const SPECK = hex('#1c1a18');
     for (let r = 0; r < MAP.rows; r++) {
       if (!show[r]) continue;
-      const fade = 1 - dark[r];
       for (let c = 0; c < MAP.cols; c++) {
         const i = r * MAP.cols + c;
-        if (!landMask[i]) { if (fade > 0.2 && hash(c * 3 + 1, r * 5 + 2) < 0.012 * fade) put(SPECK, c, r); continue; }   // the sea: a faint scatter
+        if (!landMask[i]) { if (hash(c * 3 + 1, r * 5 + 2) < 0.012) put(ink(SPECK, c, r), c, r); continue; }   // the sea: a faint scatter
         const lit = !isLand(c, r - 1) || !isLand(c - 1, r), shade = !isLand(c, r + 1) || !isLand(c + 1, r), wk = workedMask[i];
         let dens = lit ? 0.9 : shade ? 0.16 : 0.2 + 0.32 * terrain(c, r);
         if (wk) dens = Math.min(1, dens + 0.28);
-        dens *= fade;
         const h = hash(c, r);
         if (h < dens) {
           const k = hash(c + 911, r + 37);
           const t = lit ? 3 : k < 0.18 ? 2 : k < 0.6 ? 1 : 0;
-          put(wk ? LIT[Math.min(4, t + 1)] : DIM[t], c, r);
-        } else if (fade > 0.05) put(SIL[wk ? 1 : 0], c, r);
+          put(ink(wk ? LIT[Math.min(4, t + 1)] : DIM[t], c, r), c, r);
+        } else put(ink(SIL[wk ? 1 : 0], c, r), c, r);
       }
     }
-    for (const [col, l] of batch) { const t = col === BG ? col : mix(col, BG, 0); g.fillStyle = css(t); for (let k = 0; k < l.length; k += 2) px(l[k], l[k + 1]); }
+    for (const [col, l] of batch) { if (col === BG) continue; g.fillStyle = css(col); for (let k = 0; k < l.length; k += 2) px(l[k], l[k + 1]); }
   };
 
   // ---- live layer: a pixelfx frame on the same quarter-degree grid as the land dots ----
@@ -2071,7 +2069,7 @@ const STAT_ICONS = (() => {
     const lowest = labels.length ? Math.max(...labels.map((r) => r.bottom - ir.top)) : 0;
     // where the cards start: 48px under Atlanta's label (other labels just stay clear)
     const cards = Math.min(full, Math.max(box('atlanta', ir, full).bottom + 48, lowest + 12));
-    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - Math.min(160, (cards - top) * 0.35)) };   // the fade starts up to 160px above the cards (less on a small map)
+    crop = { top, bottom: full, fadeFrom: Math.max(top, cards - Math.min(160, (cards - top) * 0.35)), fadeTo: cards + 8 };   // the fade starts up to 160px above the cards (less on a small map)
     // arcs may bend up to just under the visible top edge (in half-degree art pixels)
     buildRoutes((top / w) * FW + 3);
     inner.style.transform = `translateY(${-top}px)`;
