@@ -624,6 +624,7 @@ body { overflow-x: clip; }
 .about-stats { margin-top: 0; position: relative; z-index: 1; } /* script crops the map: Berlin 32px under the bar; these cards sit 48px under Atlanta, over the map's tail */
 .about-table { margin-top: var(--gutter); position: relative; z-index: 1; }
 .about-block { padding-top: 120px; }
+.about-block.about-domains { padding-top: var(--gutter); }   /* the domains card follows the experience card at the same gap as stats to experience */
 .card-panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 var(--pad-card); overflow: hidden; }
 
 /* ---------- About page: bio and numbers ---------- */
@@ -1048,7 +1049,7 @@ const STAT_ICONS = (() => {
       </section>
 
       <!-- 4 · Domains: a chip floor plan, one block per product domain, area = projects -->
-      <section class="about-block" aria-label="Product domains">
+      <section class="about-block about-domains" aria-label="Product domains">
         <div class="card-panel heat-card" data-reveal>
           <div class="card-bar"><span class="card-title">Product domains</span><span class="ed-file">Share of products</span></div>
           <div class="heat-card__body">
@@ -2611,6 +2612,10 @@ const STAT_ICONS = (() => {
     for (const it of items) it.hexes = rampOf(it.base);
     const TOTAL = items.reduce((a, b) => a + b.m, 0);
     const PX = 2;                                   // one art pixel = 2 CSS px; LEDs sit on every other art pixel
+    const SEAM = 4;                                 // gap between panels in art px (8 CSS px, the spacing system's small gap)
+    const CORNER = [2, 1];                          // rounded panel corners: art px cut from the first rows (about 7 CSS px)
+    const inPanel = (b, x, y) => { const dy = Math.min(y - b.y, b.y + b.h - 1 - y), dx = Math.min(x - b.x, b.x + b.w - 1 - x); return !(dy < CORNER.length && dx < CORNER[dy]); };
+    const fillPanel = (p, b, c) => { for (let y = b.y; y < b.y + b.h; y++) { const dy = Math.min(y - b.y, b.y + b.h - 1 - y), k = dy < CORNER.length ? CORNER[dy] : 0; p.rect(b.x + k, y, b.w - 2 * k, 1, c); } };
     const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     const squarify = (vals, x, y, w, h) => {
       const total = vals.reduce((a, b) => a + b, 0), areas = vals.map((v) => (v * w * h) / total), out = [];
@@ -2652,10 +2657,10 @@ const STAT_ICONS = (() => {
       ctx = cv.getContext('2d');
       frame = F.createFrame(FW, FH);
       img = ctx.createImageData(FW, FH);
-      const rects = squarify(items.map((it) => it.m), 0, 0, FW, FH);
+      const rects = squarify(items.map((it) => it.m), 0, 0, FW + SEAM, FH + SEAM);   // the last seam falls outside, so outer panels sit flush
       blocks = rects.map((r, i) => {
         const it = items[i];
-        const x0 = Math.round(r.x), y0 = Math.round(r.y), x1 = Math.round(r.x + r.w) - 2, y1 = Math.round(r.y + r.h) - 2; // 2 art px seams: the bus
+        const x0 = Math.round(r.x), y0 = Math.round(r.y), x1 = Math.round(r.x + r.w) - SEAM, y1 = Math.round(r.y + r.h) - SEAM; // 4 art px (8 CSS px) seams: the bus
         const ramp = it.hexes.map(F.hex);
         const b = { ...it, i, x: x0, y: y0, w: x1 - x0, h: y1 - y0, ramp, led: F.mix(ramp[2], ramp[3], 0.45), off: hash(i, 3) * 9, rate: 0.6 + hash(i, 5) * 0.9 };
         // the label: name and share, set large like a market heat map and scaled to the panel
@@ -2686,8 +2691,10 @@ const STAT_ICONS = (() => {
       wires = [];
       const seg = (owner, pts, k) => wires.push({ owner, pts, per: (owner.current ? 2.6 : 4.5) + hash(owner.i, k) * 4, off: hash(owner.i, k + 1) * 10, flip: hash(owner.i, k + 2) > 0.5, last: 0 });
       for (const b of blocks) {
-        if (b.y > 0) { const pts = []; for (let x = Math.max(0, b.x - 2); x <= Math.min(FW - 2, b.x + b.w); x++) pts.push([x, b.y - 2]); seg(b, pts, 11); }
-        if (b.x > 0) { const pts = []; for (let y = Math.max(0, b.y - 2); y <= Math.min(FH - 2, b.y + b.h); y++) pts.push([b.x - 2, y]); seg(b, pts, 21); }
+        // a wire runs down the middle of each seam (packets are 2 px wide, so it sits 1 px off the seam's centre line)
+        const mid = SEAM / 2 + 1;
+        if (b.y > 0) { const pts = []; for (let x = Math.max(0, b.x - mid); x <= Math.min(FW - 2, b.x + b.w + SEAM - mid); x++) pts.push([x, b.y - mid]); seg(b, pts, 11); }
+        if (b.x > 0) { const pts = []; for (let y = Math.max(0, b.y - mid); y <= Math.min(FH - 2, b.y + b.h + SEAM - mid); y++) pts.push([b.x - mid, y]); seg(b, pts, 21); }
       }
       // junctions where wires meet or end
       const seen = new Set();
@@ -2774,7 +2781,7 @@ const STAT_ICONS = (() => {
       for (const b of blocks) {
         const r = b.ramp, start = b.i * 0.07;                              // big panels boot first
         const boot = Math.max(0, Math.min(1, (since - start) / 0.9));
-        p.rect(b.x, b.y, b.w, b.h, boot > 0 ? r[2] : r[0]);
+        fillPanel(p, b, boot > 0 ? r[2] : r[0]);
         const slot = Math.floor(t * b.rate * (b.current ? 1.6 : 1));
         const m = b.mask;
         b.traces = b.traces.filter((q) => q.pts.length > 2 && (t - q.t0) * TRACE_SPEED < q.pts.length + TAIL + LINGER * TRACE_SPEED);
@@ -2786,6 +2793,7 @@ const STAT_ICONS = (() => {
           b.nextSpark = t + ((b.current ? 0.35 : 0.6) + hash(k, 6) * 1.2) * Math.max(0.4, 4 / b.maxTraces) * (b.maxTraces < 2 ? 2.2 : 1);   // small panels stay calm
         }
         for (let y = b.y + 1; y < b.y + b.h - 1; y += 2) for (let x = b.x + 1; x < b.x + b.w - 1; x += 2) {
+          if (!inPanel(b, x, y)) continue;
           const k = x * 7919 + y;
           if (boot < 1 && hash(k, 77) > boot) continue;                    // still booting: this LED isn't on yet
           let c = b.led;
@@ -2798,7 +2806,7 @@ const STAT_ICONS = (() => {
           p.put(x, y, c, 1);
         }
         // circuit traces, drawn as a continuous track over the LEDs: a bright head and a cooling tail, dithering away near the title
-        const free = (x, y) => !(x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1);
+        const free = (x, y) => !(x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1) && inPanel(b, Math.floor(x), Math.floor(y));
         const vis = (x, y) => { const dx = Math.max(m.x0 - x, 0, x - m.x1), dy = Math.max(m.y0 - y, 0, y - m.y1); return Math.min(1, Math.hypot(dx, dy) / FADE); };
         for (const q of b.traces) {
           const head = Math.floor((t - q.t0) * TRACE_SPEED), n = q.pts.length;
@@ -2816,7 +2824,7 @@ const STAT_ICONS = (() => {
             if (i > 0) { const [px, py] = q.pts[i - 1], mx = (x + px) / 2, my = (y + py) / 2; if (free(mx, my)) p.put(mx, my, j < 4 ? r[5] : r[4], vis(mx, my)); }
           }
         }
-        if (boot > 0 && boot < 1) p.rect(b.x, b.y, b.w, 1, r[5]);           // the boot line runs along the panel's top edge
+        if (boot > 0 && boot < 1) p.rect(b.x + CORNER[0], b.y, b.w - 2 * CORNER[0], 1, r[5]);           // the boot line runs along the panel's top edge
         b.lab.classList.toggle('is-on', boot >= 0.6);
       }
       F.composite(frame, img.data, null);
