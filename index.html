@@ -556,9 +556,11 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 
 
 /* the work card as an editor window (after aonnoysengupta.com): a tab bar, numbered lines of story, a preview well */
-.case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+/* stroke and fill: bodies are the page colour inside a full hairline, title bars are filled; the open tab takes the body
+   colour and cuts through the bar's bottom stroke, so it reads as one piece with the card below */
+.case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
 .ed-bar { display: flex; height: 46px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.ed-tab { display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--line); font-size: 0.9375rem; color: var(--fg); background: var(--bg); }
+.ed-tab { display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--line); font-size: 0.9375rem; color: var(--fg); background: var(--bg); height: calc(100% + 1px); margin-bottom: -1px; position: relative; }
 .ed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
 .ed-file { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); text-transform: lowercase; }
 .ed-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -567,7 +569,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .ed-lines > li { position: relative; padding-left: 40px; counter-increment: ln; min-width: 0; }
 .ed-lines > li::before { content: counter(ln); position: absolute; left: 8px; top: 0.35em; width: 16px; text-align: right; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--faint); }
 .case-card .case-card__title { font-weight: 300; font-size: clamp(2.25rem, 3.6vw, 3rem); letter-spacing: -0.035em; }
-.case-card .case-card__media { grid-column: auto; margin: 24px; aspect-ratio: 16 / 10; align-self: start; background: var(--well); }
+.case-card .case-card__media { grid-column: auto; margin: 24px; aspect-ratio: 16 / 10; align-self: start; background: var(--surface); }
 .facts.kv { border-top: 0; display: grid; gap: 6px; }
 .facts.kv div { justify-content: flex-start; gap: 0; padding: 0; border-bottom: 0; }
 .facts.kv dt { width: 6.5rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
@@ -618,7 +620,7 @@ body { overflow-x: clip; }
 .about-stats { margin-top: 0; position: relative; z-index: 1; } /* script crops the map: Berlin 32px under the bar; these cards sit 48px under Atlanta, over the map's tail */
 .about-table { margin-top: var(--gutter); position: relative; z-index: 1; }
 .about-block { padding-top: 112px; }
-.card-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 24px 4px; }
+.card-panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 24px; overflow: hidden; }
 
 /* ---------- About page: bio and numbers ---------- */
 /* two columns that start on the same line: the story on the left, a compact profile card on the right */
@@ -633,7 +635,7 @@ body { overflow-x: clip; }
   grid-row: 1 / span 2;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--bg);
   padding: 4px 22px;
   /* the card runs the full height of the story beside it, rows spread evenly */
   align-self: stretch;
@@ -647,7 +649,7 @@ body { overflow-x: clip; }
 
 /* key numbers: four cards */
 .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stat { display: grid; min-width: 0; background: var(--surface); }
+.stat { display: grid; min-width: 0; background: var(--bg); }
 .stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; image-rendering: pixelated; }
 .stat__body { display: grid; gap: 8px; align-content: start; padding: 24px 24px 28px; min-width: 0; }
 .stat__num { margin-bottom: 14px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
@@ -707,7 +709,7 @@ body { overflow-x: clip; }
 .vgraph { margin: 0; min-width: 0; --vg-label: 32rem;   /* wide enough for the longest tag line (Digikala's) */ --vg-dur: 5rem; --vg-gap: 32px; }
 .vg-head, .vg-row { display: grid; grid-template-columns: minmax(0, var(--vg-label)) minmax(0, 1fr) var(--vg-dur); column-gap: var(--vg-gap); align-items: center; }
 .vg-head { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
-.vg-foot { border-bottom: 0; border-top: 1px solid var(--line); padding: 16px 0 14px; }   /* the years, under the table */
+.vg-foot { border-bottom: 0; border-top: 1px solid var(--line); padding: 15px 24px 14px; margin-inline: -24px; background: var(--surface); }   /* the years, on a filled status bar under the table */
 #view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
 .vg-head .label:last-child { text-align: right; }
 .vgraph__axis { position: relative; height: 1em; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1; }
@@ -759,7 +761,8 @@ body { overflow-x: clip; }
   .stats .stat:nth-child(n) { grid-column: auto; }
   .stats .stat:last-child { grid-column: 1 / -1; }
   .about-block { padding-top: 80px; }
-  .card-panel { padding: 4px 18px 6px; }
+  .card-panel { padding: 0 18px; }
+  .vg-foot { margin-inline: -18px; padding-inline: 18px; }
   .vg-row { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 14px; }
   .vg-row__label { grid-column: 1 / -1; }                       /* the name and tags get the full width; the track and its duration share the line below */
   .vg-row svg { grid-column: 1; grid-row: 2; }
