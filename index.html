@@ -79,8 +79,7 @@ img { max-width: 100%; }
   --pill: 999px;
   --space: 8px;
   /* spacing steps taken from aonnoysengupta.com: chips 6, small gaps 8 / 10 / 14, card insets 22 / 28, gaps 30, blocks 96 / 120 */
-  --pad-card: 28px;
-  --pad-card-y: 22px;
+  --pad-card: 24px;            /* the one card inset: equal on all four sides, title bars included */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -563,18 +562,18 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 /* stroke and fill: bodies are the page colour inside a full hairline, title bars are filled; the open tab takes the body
    colour and cuts through the bar's bottom stroke, so it reads as one piece with the card below */
 .case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
-.ed-bar { display: flex; align-items: center; height: 55px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.ed-tab, .card-title { display: inline-flex; align-items: center; padding: 0 var(--pad-card);   /* lines up with the card's content */ font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); text-transform: lowercase; white-space: nowrap; min-width: 0; }   /* a card's title reads as a code comment */
+.ed-bar { display: flex; align-items: center; padding-block: var(--pad-card); border-bottom: 1px solid var(--line); background: var(--surface); }
+.ed-tab, .card-title { display: inline-flex; align-items: center; line-height: 1.3; padding: 0 var(--pad-card);   /* lines up with the card's content */ font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); text-transform: lowercase; white-space: nowrap; min-width: 0; }   /* a card's title reads as a code comment */
 .ed-tab::before, .card-title::before { content: "// "; white-space: pre; }
 .ed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
 .ed-file { margin-left: auto; padding: 0 var(--pad-card); font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-transform: lowercase; }
 .ed-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.case-card .case-card__body { grid-column: auto; padding: var(--pad-card-y) var(--pad-card) var(--pad-card) 16px; border-right: 1px solid var(--line); gap: 0; }
+.case-card .case-card__body { grid-column: auto; padding: var(--pad-card); border-right: 1px solid var(--line); gap: 0; }
 .ed-lines { list-style: none; margin: 0; padding: 0; counter-reset: ln; display: grid; gap: 22px; }
-.ed-lines > li { position: relative; padding-left: 40px; counter-increment: ln; min-width: 0; }
-.ed-lines > li::before { content: counter(ln); position: absolute; left: 8px; top: 0.35em; width: 16px; text-align: right; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--faint); }
+.ed-lines > li { position: relative; padding-left: 32px; counter-increment: ln; min-width: 0; }
+.ed-lines > li::before { content: counter(ln); position: absolute; left: 0; top: 0.35em; width: 16px; text-align: right; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--faint); }
 .case-card .case-card__title { font-weight: 300; font-size: clamp(2.25rem, 3.6vw, 3rem); letter-spacing: -0.035em; }
-.case-card .case-card__media { grid-column: auto; margin: 24px; aspect-ratio: 16 / 10; align-self: start; background: var(--surface); }
+.case-card .case-card__media { grid-column: auto; margin: var(--pad-card); aspect-ratio: 16 / 10; align-self: start; background: var(--surface); }
 .facts.kv { border-top: 0; display: grid; gap: 6px; }
 .facts.kv div { justify-content: flex-start; gap: 0; padding: 0; border-bottom: 0; }
 .facts.kv dt { width: 6.5rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
@@ -583,8 +582,8 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .case-card:hover .case-card__cta { background: var(--surface-2); border-color: var(--stone-300); }
 @media (max-width: 900px) {
   .ed-body { grid-template-columns: minmax(0, 1fr); }
-  .case-card .case-card__body { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px 28px 8px; }
-  .case-card .case-card__media { margin: 16px; }
+  .case-card { --pad-card: 18px; }
+  .case-card .case-card__body { border-right: 0; border-bottom: 1px solid var(--line); }
 }
 
 /* ---------- About: experience map, full width under the top bar ---------- */
@@ -641,7 +640,7 @@ body { overflow-x: clip; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
-  padding: 4px 22px;
+  padding: calc(var(--pad-card) - 14px) var(--pad-card);
   /* the card runs the full height of the story beside it, rows spread evenly */
   align-self: stretch;
   display: flex;
@@ -654,11 +653,11 @@ body { overflow-x: clip; }
 
 /* key numbers: four cards */
 .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stat { display: grid; grid-template-rows: auto 1fr; min-width: 0; background: var(--bg); }
-.card-bar { display: flex; align-items: center; min-height: 55px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
+.stat { display: grid; grid-template-rows: auto 1fr; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; min-width: 0; background: var(--bg); }   /* title bars in a row share one height */
+.card-bar { display: flex; align-items: center; padding-block: var(--pad-card); background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 .card-bar .card-title { overflow: hidden; text-overflow: ellipsis; }
 .stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; image-rendering: pixelated; }
-.stat__body { display: grid; gap: 8px; align-content: start; padding: var(--pad-card-y) var(--pad-card) var(--pad-card); min-width: 0; }
+.stat__body { display: grid; gap: 8px; align-content: start; padding: var(--pad-card) var(--pad-card) var(--pad-card); min-width: 0; }
 .stat__num { margin-bottom: 10px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .stat__what { font-size: var(--fs-base); color: var(--fg); }
 .stat__src { font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
@@ -679,7 +678,9 @@ body { overflow-x: clip; }
 .die-legend dd { margin: 0; color: var(--muted); }
 /* domains as a heat map: LED panels drawn by pixelfx, labels set large on top */
 .heat { position: relative; margin: 0; display: grid; gap: 24px; }
-.heat canvas { display: block; image-rendering: pixelated; border-radius: var(--radius); }
+.heat canvas { display: block; image-rendering: pixelated; border-radius: var(--radius-sm); }
+.heat-card { padding: 0; }
+.heat-card__body { padding: var(--pad-card); }
 .heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; text-shadow: 0 1px 0 var(--panel-shade); }
 .js .heat-label { opacity: 0; }
 .js .heat-label.is-on { opacity: 1; }
@@ -716,15 +717,16 @@ body { overflow-x: clip; }
 .vgraph { margin: 0; min-width: 0; --vg-label: 32rem;   /* wide enough for the longest tag line (Digikala's) */ --vg-dur: 5rem; --vg-gap: 32px; }
 .vg-head, .vg-row { display: grid; grid-template-columns: minmax(0, var(--vg-label)) minmax(0, 1fr) var(--vg-dur); column-gap: var(--vg-gap); align-items: center; }
 .vg-head { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
-.vg-bar { grid-template-columns: minmax(0, calc(var(--vg-label) + var(--pad-card))) minmax(0, 1fr) var(--vg-dur); min-height: 55px; padding: 0 var(--pad-card) 0 0; margin-inline: calc(-1 * var(--pad-card)); background: var(--surface); border-bottom: 1px solid var(--line); }   /* a filled title bar, like an editor's tab strip */
-.vg-tab { justify-self: start; align-self: stretch; }
+.vg-bar { grid-template-columns: minmax(0, calc(var(--vg-label) + var(--pad-card))) minmax(0, 1fr) var(--vg-dur); padding: var(--pad-card) var(--pad-card) var(--pad-card) 0; margin-inline: calc(-1 * var(--pad-card)); background: var(--surface); border-bottom: 1px solid var(--line); }   /* a filled title bar, like an editor's tab strip */
+.vg-tab { justify-self: start; }
+.vg-bar .vgraph__axis, .vg-time { line-height: 1.3; }
 .vg-time { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-align: right; }
 #view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
 .vg-head .label:last-child { text-align: right; }
-.vgraph__axis { position: relative; height: 1em; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; }
+.vgraph__axis { position: relative; height: 1.3em; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; }
 .vgraph__axis span { position: absolute; top: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .vgraph__axis span.is-now { color: var(--fg); }
-.vg-row { padding: var(--pad-card-y) var(--pad-card); margin-inline: calc(-1 * var(--pad-card)); border-bottom: 1px solid var(--line); }   /* full-width dividers */
+.vg-row { padding: var(--pad-card) var(--pad-card); margin-inline: calc(-1 * var(--pad-card)); border-bottom: 1px solid var(--line); }   /* full-width dividers */
 .vg-row:last-child { border-bottom: 0; }
 .vg-row__label { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr 20px; gap: 8px 16px; min-width: 0; }   /* the logo sets the height; the tags sit on its bottom line, the name just above */
 /* company marks: pixel-art versions of each company's logo, on the ground colour of its own source image */
@@ -769,20 +771,19 @@ body { overflow-x: clip; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats .stat:nth-child(n) { grid-column: auto; }
   .stats .stat:last-child { grid-column: 1 / -1; }
-  .stats .card-bar { padding-block: 12px; min-height: 68px; }   /* room for a two-line title, so the bars in a row match */
   .stats .card-title { padding: 0 16px; font-size: 0.8125rem; white-space: normal; line-height: 1.35; align-items: flex-start; overflow: visible; }
-  .stats .stat__body { padding: 18px 16px 22px; }
   .about-block { padding-top: 80px; }
   .card-panel { --pad-card: 18px; padding: 0 var(--pad-card); }
+  .stats { --pad-card: 16px; }
   .vg-row { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 14px; }
   .vg-row__label { grid-column: 1 / -1; }                       /* the name and tags get the full width; the track and its duration share the line below */
   .vg-row svg { grid-column: 1; grid-row: 2; }
   .vg-row__dur { grid-column: 2; grid-row: 2; }
   .vg-head { grid-template-columns: minmax(0, 1fr); }
   .vg-bar { grid-template-columns: minmax(0, 1fr) 4.5rem; row-gap: 0; padding-right: var(--pad-card); }
-  .vg-bar .vg-tab { grid-column: 1; grid-row: 1; min-height: 55px; }
+  .vg-bar .vg-tab { grid-column: 1; grid-row: 1; }
   .vg-bar .vg-time { grid-column: 2; grid-row: 1; }
-  .vg-bar .vgraph__axis { grid-column: 1; grid-row: 2; margin: 14px 0 12px var(--pad-card); }
+  .vg-bar .vgraph__axis { grid-column: 1; grid-row: 2; margin: 14px 0 0 var(--pad-card); }
 
   .vg-bar .vgraph__axis span:nth-child(even):not(.is-now) { display: none; }   /* every other year on a phone */
   .vg-head .label { display: none; }
@@ -1048,7 +1049,12 @@ const STAT_ICONS = (() => {
 
       <!-- 4 · Domains: a chip floor plan, one block per product domain, area = projects -->
       <section class="about-block" aria-label="Product domains">
-        <figure class="chip" id="bubbles" data-reveal aria-label="Product domains as panels, each sized by its share of products: e-commerce and q-commerce 33.7%, crypto and Web3 32.7%, UI kits and assets, and landing pages 6.1% each, SaaS, CRM and cloud 5.1%, system design 4.1%, media and VOD 3.1%, insurtech and game UI 2% each, and 1% each for AI music tech, travel booking, GovTech, edtech and beauty booking."></figure>
+        <div class="card-panel heat-card" data-reveal>
+          <div class="card-bar"><span class="card-title">Product domains</span><span class="ed-file">Share of products</span></div>
+          <div class="heat-card__body">
+        <figure class="chip" id="bubbles" aria-label="Product domains as panels, each sized by its share of products: e-commerce and q-commerce 33.7%, crypto and Web3 32.7%, UI kits and assets, and landing pages 6.1% each, SaaS, CRM and cloud 5.1%, system design 4.1%, media and VOD 3.1%, insurtech and game UI 2% each, and 1% each for AI music tech, travel booking, GovTech, edtech and beauty booking."></figure>
+          </div>
+        </div>
       </section>
 
       <!-- 5 · Bio -->
@@ -2700,7 +2706,7 @@ const STAT_ICONS = (() => {
 
     // ---- each frame: panels boot pixel by pixel; packets run the bus between them and land as circuit traces;
     // LEDs breathe in tones of their own colour ----
-    const BUS = F.hex('#1d1e21'), NODE = F.hex('#2b2d31'), SPEED = 95;   // packet speed in art px per second
+    const BUS = F.hex('#1c1a18'), NODE = F.hex('#2a2826'), SPEED = 95;   // packet speed in art px per second
     // a circuit trace: from where the packet landed, a signal runs into the panel along the LED grid in straight runs
     // with right-angle turns, like a track on a board, and ends on a via that flashes
     const TRACE_SPEED = 26, TAIL = 20, LINGER = 2.4, FADE = 14;       // LEDs per second, lit LEDs behind the head, seconds a track stays lit, art px of fade before the title
