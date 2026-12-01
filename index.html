@@ -19,19 +19,19 @@ img { max-width: 100%; }
 :root {
   color-scheme: dark;
 
-  /* Palette: a cool near-black ground, paper-white type at three strengths, hairline rules, square corners;
-     colour only as a signal (after getartcraft.com) */
-  --ink-950: #060607;   /* wells: behind media and tooltips */
-  --ink-900: #121316;   /* page background, and the ground of every card */
-  --ink-800: #16171A;   /* surface / cards that need lifting */
-  --ink-700: #1D1E22;   /* raised surface, hover */
-  --ink-600: #333436;   /* hairlines: paper at 15% on the ground */
-  --stone-400: #989795; /* secondary text: paper at 60% */
-  --stone-300: #676769; /* faint text: paper at 38% */
-  --stone-100: #F2F1EE; /* primary text, paper */
-  --ash-300: #B9BABD;   /* primary accent, cool ash */
-  --taupe-400: #8E8F93; /* secondary accent */
-  --signal: #2F7BF5;    /* the one colour of the chrome: hover bars, selection, focus */
+  /* Palette: a warm near-black ground, cream type at three strengths, hairline rules, softly rounded cards;
+     one orange signal for actions and live states (after aonnoysengupta.com) */
+  --ink-950: #0A0908;   /* wells: behind media and tooltips */
+  --ink-900: #0E0D0C;   /* page background */
+  --ink-800: #141311;   /* cards */
+  --ink-700: #1C1A18;   /* raised surface, hover */
+  --ink-600: #2A2826;   /* hairlines */
+  --stone-400: #8A857C; /* secondary text */
+  --stone-300: #66625A; /* faint text */
+  --stone-100: #ECE8E1; /* primary text, cream */
+  --ash-300: #B9B4A9;   /* primary accent */
+  --taupe-400: #8F8A81; /* secondary accent */
+  --signal: #FF5B1F;    /* the one colour of the chrome: primary actions, live dots, focus */
 
   /* Semantic aliases used by components */
   --bg: var(--ink-900);
@@ -74,7 +74,8 @@ img { max-width: 100%; }
   --container: 1280px;
   --cols: 12;
   --gutter: 24px;
-  --radius: 0px;        /* square corners throughout */
+  --radius: 7px;        /* softly rounded cards */
+  --pill: 999px;
   --space: 8px;
 }
 
@@ -94,7 +95,7 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-::selection { background: var(--signal); color: var(--stone-100); }
+::selection { background: var(--signal); color: var(--ink-900); }
 
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 
@@ -316,7 +317,9 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   margin-bottom: 32px;
   border-bottom: 1px solid var(--line);
 }
-.work-head h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-2xl); letter-spacing: -0.02em; margin: 0; }
+.work-head h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.25rem, 4.2vw, 3.5rem); letter-spacing: -0.035em; line-height: 1; margin: 0; }
+.work-head .label::before { content: "// "; }   /* labels read as code comments */
+.work-head .label { text-transform: lowercase; letter-spacing: 0; font-size: 0.875rem; color: var(--muted); }
 .case-card {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -390,7 +393,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .cs-hero__title { grid-column: 1 / span 7; min-width: 0; }
 .cs-hero h1 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 300;
   font-size: clamp(3.25rem, 8vw, 6.5rem);
   letter-spacing: -0.045em;
   line-height: 0.92;
@@ -536,21 +539,46 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .contact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .email { font-family: var(--font-mono); font-size: 1rem; color: var(--fg); user-select: all; overflow-wrap: anywhere; }
 .btn-line {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--fg);
   background: none;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 9px 13px;
+  border-radius: var(--pill);
+  padding: 9px 18px;
   cursor: pointer;
   text-decoration: none;
   transition: color 200ms ease, border-color 200ms ease;
 }
-.btn-line:hover { color: var(--fg); border-color: var(--taupe-400); }
+.btn-line:hover { color: var(--fg); border-color: var(--stone-300); background: var(--surface-2); }
 .cs-foot { margin-top: 72px; }
+
+
+/* the work card as an editor window (after aonnoysengupta.com): a tab bar, numbered lines of story, a preview well */
+.case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.ed-bar { display: flex; height: 46px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.ed-tab { display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--line); font-size: 0.9375rem; color: var(--fg); background: var(--bg); }
+.ed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+.ed-file { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); text-transform: lowercase; }
+.ed-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.case-card .case-card__body { grid-column: auto; padding: 28px 28px 32px 16px; border-right: 1px solid var(--line); gap: 0; }
+.ed-lines { list-style: none; margin: 0; padding: 0; counter-reset: ln; display: grid; gap: 22px; }
+.ed-lines > li { position: relative; padding-left: 40px; counter-increment: ln; min-width: 0; }
+.ed-lines > li::before { content: counter(ln); position: absolute; left: 8px; top: 0.35em; width: 16px; text-align: right; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--faint); }
+.case-card .case-card__title { font-weight: 300; font-size: clamp(2.25rem, 3.6vw, 3rem); letter-spacing: -0.035em; }
+.case-card .case-card__media { grid-column: auto; margin: 24px; aspect-ratio: 16 / 10; align-self: start; background: var(--well); }
+.facts.kv { border-top: 0; display: grid; gap: 6px; }
+.facts.kv div { justify-content: flex-start; gap: 0; padding: 0; border-bottom: 0; }
+.facts.kv dt { width: 6.5rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.facts.kv dd { font-family: var(--font-mono); font-size: 0.8125rem; text-align: left; color: var(--fg); }
+.case-card .case-card__cta { margin-top: 4px; font-family: var(--font-body); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; text-transform: none; height: 40px; padding: 0 18px; align-items: center; border: 1px solid var(--line); border-radius: var(--pill); transition: background-color 160ms ease, border-color 160ms ease; }
+.case-card:hover .case-card__cta { background: var(--surface-2); border-color: var(--stone-300); }
+@media (max-width: 900px) {
+  .ed-body { grid-template-columns: minmax(0, 1fr); }
+  .case-card .case-card__body { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px 28px 8px; }
+  .case-card .case-card__media { margin: 16px; }
+}
 
 /* ---------- About: experience map, full width under the top bar ---------- */
 /* clip sideways overflow at the window edge (not at the content gutter), so the full-bleed map reaches both edges */
@@ -590,7 +618,7 @@ body { overflow-x: clip; }
 .about-stats { margin-top: 0; position: relative; z-index: 1; } /* script crops the map: Berlin 32px under the bar; these cards sit 48px under Atlanta, over the map's tail */
 .about-table { margin-top: var(--gutter); position: relative; z-index: 1; }
 .about-block { padding-top: 112px; }
-.card-panel { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 24px 4px; }
+.card-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 24px 4px; }
 
 /* ---------- About page: bio and numbers ---------- */
 /* two columns that start on the same line: the story on the left, a compact profile card on the right */
@@ -614,14 +642,15 @@ body { overflow-x: clip; }
 }
 .bio__facts div { padding: 14px 0; flex: 1; align-items: center; }
 .bio__facts div:last-child { border-bottom: 0; }
-.bio__facts dt { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
+.bio__facts dt { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.bio__facts dd { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--fg); }
 
 /* key numbers: four cards */
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.stat { display: grid; min-width: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.stat { display: grid; min-width: 0; background: var(--surface); }
 .stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; image-rendering: pixelated; }
 .stat__body { display: grid; gap: 8px; align-content: start; padding: 24px 24px 28px; min-width: 0; }
-.stat__num { margin-bottom: 14px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
+.stat__num { margin-bottom: 14px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .stat__what { font-size: var(--fs-base); color: var(--fg); }
 .stat__src { font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
 .stat__what, .stat__src { text-wrap: balance; }
@@ -641,7 +670,7 @@ body { overflow-x: clip; }
 .die-legend dd { margin: 0; color: var(--muted); }
 /* domains as a heat map: LED panels drawn by pixelfx, labels set large on top */
 .heat { position: relative; margin: 0; display: grid; gap: 24px; }
-.heat canvas { display: block; image-rendering: pixelated; }
+.heat canvas { display: block; image-rendering: pixelated; border-radius: var(--radius); }
 .heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; text-shadow: 0 1px 0 var(--panel-shade); }
 .js .heat-label { opacity: 0; }
 .js .heat-label.is-on { opacity: 1; }
@@ -693,7 +722,7 @@ body { overflow-x: clip; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
 .vg-tags { align-self: end; display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }   /* one line; a tag that runs out of room ends in an ellipsis */
-.tag { display: inline-block; box-sizing: border-box; height: 22px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: calc((20px - 1cap) / 2 - 0.5px) 7px 0; text-box: trim-both cap alphabetic;   /* the line box trimmed to the capitals, then centred in the 20px inside the border */ border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tag { border-radius: 3px; display: inline-block; box-sizing: border-box; height: 22px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; padding: calc((20px - 1cap) / 2 - 0.5px) 7px 0; text-box: trim-both cap alphabetic;   /* the line box trimmed to the capitals, then centred in the 20px inside the border */ border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .vg-tags .tag { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vg-tags .tag.is-role { flex: none; max-width: 100%; }
 .tag.is-role { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 50%, transparent); background: color-mix(in srgb, var(--fg) 7%, transparent); }   /* the role leads: whiter type and edge */
@@ -712,10 +741,10 @@ body { overflow-x: clip; }
 /* closing link */
 .about-cta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid var(--line); }
 .about-cta p { margin: 0; font-size: var(--fs-xl); font-weight: 300; color: var(--muted); }
-.about-cta a { font-family: var(--font-body); font-size: var(--fs-base); font-weight: 500; color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; display: inline-flex; align-items: baseline; transition: color 140ms ease, text-decoration-color 140ms ease; }
-.about-cta a:hover { text-decoration-color: currentColor; }
-.about-cta a:active { color: var(--muted); }
-.about-cta a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; transition: none; }
+.about-cta a { font-family: var(--font-body); font-size: 1.0625rem; font-weight: 500; color: var(--ink-900); background: var(--signal); border-radius: var(--pill); padding: 0 24px; height: 52px; text-decoration: none; display: inline-flex; align-items: center; transition: background-color 160ms ease, transform 160ms ease; }
+.about-cta a:hover { background: color-mix(in srgb, var(--signal) 86%, white); }
+.about-cta a:active { transform: scale(0.98); }
+.about-cta a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; transition: none; }
 .about-cta a::after { content: ""; width: 8px; height: 2px; margin-left: 4px; background: currentColor; animation: bit-blink 1.06s steps(1, end) infinite; }
 
 @media (max-width: 1100px) {
@@ -815,8 +844,8 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
 // Stat card icons: 24 x 24 art px, drawn with the pixelfx painter, lit from the top left, one signal colour.
 const STAT_ICONS = (() => {
   const { hex } = PFX;
-  const P = ['#2a2b2f', '#4a4b50', '#7d7e83', '#b4b5b8', '#e4e3df', '#ffffff'].map(hex);   // paper ramp, dark to white
-  const S = ['#16336e', '#2F7BF5', '#74AAFF', '#d4e4ff'].map(hex);                       // the signal ramp
+  const P = ['#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#ece8e1', '#ffffff'].map(hex);   // paper ramp, dark to white
+  const S = ['#6b2408', '#FF5B1F', '#FF8A57', '#FFD2BD'].map(hex);                       // the signal ramp
   const TAU = Math.PI * 2;
   // a filled shape from a mask function, shaded: lit top-left edge, darker bottom-right edge, body in between
   const shape = (p, inside, x0, y0, x1, y1, body = 3, lit = 4, dark = 2) => {
@@ -943,19 +972,23 @@ const STAT_ICONS = (() => {
         </div>
 
         <a class="case-card" href="#djoid">
-          <div class="case-card__media" data-reveal>
-            <img src="work/djoid/card.webp" width="1600" height="900" alt="Djoid dashboard on a monitor: Friday Night Collection with filters, key wheel, track list and waveform player.">
-          </div>
-          <div class="case-card__body" data-reveal>
-            <span class="label">Case study · 2025</span>
-            <h3 class="case-card__title">Djoid</h3>
-            <p class="case-card__sum">An AI-powered music library that turns chaotic DJ collections into performance-ready journeys.</p>
-            <dl class="facts">
-              <div><dt>Role</dt><dd>Product designer</dd></div>
-              <div><dt>Product</dt><dd>Desktop music library</dd></div>
-              <div><dt>Award</dt><dd>GEMA × WISE Startup 2025</dd></div>
-            </dl>
-            <span class="case-card__cta">View case study</span>
+          <div class="ed-bar"><span class="ed-tab"><i class="ed-dot" aria-hidden="true"></i>Djoid<span class="ed-file">Case study · 2025</span></span></div>
+          <div class="ed-body">
+            <div class="case-card__body" data-reveal>
+              <ol class="ed-lines">
+                <li><h3 class="case-card__title">Djoid</h3></li>
+                <li><p class="case-card__sum">An AI-powered music library that turns chaotic DJ collections into performance-ready journeys.</p></li>
+                <li><dl class="facts kv">
+                  <div><dt>Role</dt><dd>Product designer</dd></div>
+                  <div><dt>Product</dt><dd>Desktop music library</dd></div>
+                  <div><dt>Award</dt><dd>GEMA × WISE Startup 2025</dd></div>
+                </dl></li>
+                <li><span class="case-card__cta">View case study</span></li>
+              </ol>
+            </div>
+            <div class="case-card__media" data-reveal>
+              <img src="work/djoid/card.webp" width="1600" height="900" alt="Djoid dashboard on a monitor: Friday Night Collection with filters, key wheel, track list and waveform player.">
+            </div>
           </div>
         </a>
       </section>
@@ -1816,10 +1849,10 @@ const STAT_ICONS = (() => {
   const terrain = (c, r) => 0.6 * vnoise(c / 22, r / 22) + 0.4 * vnoise(c / 7, r / 7);
   // neutrals from the site's own tokens (cool near-greys around --ink-800 / --ink-700 / --ink-600):
   // shadowed coast, two body tones, lit coast
-  const LAND = ['#1a1b1e', '#222326', '#28292d', '#38393d'].map(hex);
+  const LAND = ['#1a1917', '#22201e', '#282624', '#393633'].map(hex);
   // countries worked with: a lighter warm grey from the same neutrals (no hue)
-  const WORK = ['#2a2b2f', '#323337', '#3b3c41', '#505157'].map(hex);
-  const SEA = '#1e1f22';
+  const WORK = ['#2b2926', '#33302d', '#3c3935', '#524e48'].map(hex);
+  const SEA = '#1e1c1a';
   // land and worked masks (for coast lighting)
   const landMask = new Uint8Array(MAP.cols * MAP.rows);
   for (let i = 0; i < landRuns.length; i += 3) landMask.fill(1, landRuns[i] * MAP.cols + landRuns[i + 1], landRuns[i] * MAP.cols + landRuns[i + 1] + landRuns[i + 2]);
@@ -1845,7 +1878,7 @@ const STAT_ICONS = (() => {
       show[r] = r + 0.5 >= r0 ? 1 : 0;
       dark[r] = r <= rs ? 0 : Math.min(1, smooth((r - rs) / Math.max(1, r1 - rs)) * 1.08);
     }
-    const BG = hex('#121316'), STEPS = 5;
+    const BG = hex('#0e0d0c'), STEPS = 5;
     const shade = new Map();
     const ink = (col, c, r) => {
       const d = dark[r];
@@ -1929,7 +1962,7 @@ const STAT_ICONS = (() => {
     // twinkles: light only, each on its own rhythm
     for (const m of motes) {
       const s = Math.sin((t + m.o) * (Math.PI * 2) / m.p);
-      if (s > 0.55) p.light(m.x, m.y, hex('#b9babd'), (s - 0.55) * 0.7);   // like --ash-300
+      if (s > 0.55) p.light(m.x, m.y, hex('#b9b4a9'), (s - 0.55) * 0.7);   // like --ash-300
     }
     // dotted routes, warm at Tehran and taking the destination's hue on the way
     for (const rt of routes) {
