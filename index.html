@@ -560,7 +560,7 @@ body { overflow-x: clip; }
 
 .xmap__inner { position: relative; will-change: transform; }
 .xmap canvas, .xmap svg { display: block; width: 100%; height: auto; }
-#xmap-fx { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#xmap-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 .xmap__label {
   position: absolute;
   display: grid;
@@ -1826,73 +1826,105 @@ const STAT_ICONS = (() => {
   const isLand = (c, r) => c >= 0 && r >= 0 && c < MAP.cols && r < MAP.rows && landMask[r * MAP.cols + c] === 1;
   const css = (n) => `rgb(${n & 255},${(n >>> 8) & 255},${(n >>> 16) & 255})`;
 
+  // ---- an LED wall (after bonanza-studios.com): round dots on a coarse grid, one LED per 3 x 3 art px.
+  // Land LEDs glow in the theme's greys, sea LEDs sit just above black, and the live layer lights LEDs in colour with a soft bloom
+  const K = 3, LC = Math.ceil(MAP.cols / K), LR = Math.ceil(MAP.rows / K);
+  const workedMask = new Uint8Array(MAP.cols * MAP.rows);
+  for (const wk of worked) for (let i = 0; i < wk.runs.length; i += 3) workedMask.fill(1, wk.runs[i] * MAP.cols + wk.runs[i + 1], wk.runs[i] * MAP.cols + wk.runs[i + 1] + wk.runs[i + 2]);
+  const ledLand = new Uint8Array(LC * LR);          // 0 sea, 1 land, 2 a country worked in
+  for (let lr = 0; lr < LR; lr++) for (let lc = 0; lc < LC; lc++) {
+    let n = 0, l = 0, k = 0;
+    for (let r = lr * K; r < Math.min(MAP.rows, lr * K + K); r++) for (let c = lc * K; c < Math.min(MAP.cols, lc * K + K); c++) { n++; const i = r * MAP.cols + c; if (landMask[i]) { l++; if (workedMask[i]) k++; } }
+    ledLand[lr * LC + lc] = l / n >= 0.4 ? (k / n >= 0.3 ? 2 : 1) : 0;
+  }
+  const isLed = (lc, lr) => lc >= 0 && lr >= 0 && lc < LC && lr < LR && ledLand[lr * LC + lc] > 0;
+  let geo = { W: 0, H: 0, pitch: 1, rad: 1 };
   const paint = () => {
     const w = fig.clientWidth;
     if (!w) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.round(w * dpr), H = Math.round(W * MAP.rows / MAP.cols);
     land.width = W; land.height = H;
+    fxc.width = W; fxc.height = H;
     const g = land.getContext('2d');
-    const cs = W / MAP.cols;
-    const size = Math.max(1, Math.round(cs * 0.7));
-    const off = Math.max(0, Math.floor((cs - size) / 2));
-    const cssCell = w / MAP.cols;
-    // top: a clean cut under the top bar. bottom: full strength down to the fade line above the cards, then every dot steps
-    // darker towards the page colour (5 hard steps, dithered between neighbours), no overlay, no thinning
-    const r0 = crop.top / cssCell, rs = (crop.fadeFrom || MAP.rows * cssCell) / cssCell, r1 = MAP.rows;
-    const show = new Uint8Array(MAP.rows), dark = new Float32Array(MAP.rows);
-    for (let r = 0; r < MAP.rows; r++) {
-      show[r] = r + 0.5 >= r0 ? 1 : 0;
-      dark[r] = r <= rs ? 0 : Math.min(1, smooth((r - rs) / Math.max(1, r1 - rs)) * 1.08);
-    }
-    const BG = hex('#121316'), STEPS = 5;
-    const shade = new Map();
-    const ink = (col, c, r) => {
-      const d = dark[r];
-      if (!d) return col;
-      const v = d * STEPS, i = Math.floor(v), lvl = Math.min(STEPS, (B8[(r & 7) * 8 + (c & 7)] + 0.5) / 64 < v - i ? i + 1 : i);
-      if (!lvl) return col;
-      const key = col * 8 + lvl;
-      let out = shade.get(key);
-      if (out === undefined) shade.set(key, out = mix(col, BG, lvl / STEPS));
-      return out;
+    const pitch = (W / MAP.cols) * K, rad = Math.max(0.6, pitch * 0.25);
+    geo = { W, H, pitch, rad };
+    const cssPitch = (w / MAP.cols) * K;
+    // top: a clean cut under the top bar. bottom: full strength down to the fade line above the cards, then the LEDs dim row by row
+    const r0 = crop.top / cssPitch, rs = (crop.fadeFrom || MAP.rows * (w / MAP.cols)) / cssPitch;
+    const BG = hex('#121316');
+    const LANDT = ['#2a2b2f', '#323338', '#3a3b41', '#4f5057'].map(hex);   // shadow coast, two body tones, lit coast
+    const WORKT = ['#3c3d43', '#47484f', '#52535a', '#6c6d75'].map(hex);
+    const SEAT = hex('#1a1b1e');
+    const batches = new Map();
+    const add = (col, lc, lr) => {
+      const d = lr <= rs ? 0 : Math.min(1, smooth((lr - rs) / Math.max(1, LR - rs)) * 1.05);
+      const c = d ? mix(col, BG, d) : col;
+      if (c === BG) return;
+      let list = batches.get(c); if (!list) batches.set(c, list = []);
+      list.push((lc + 0.5) * pitch, (lr + 0.5) * pitch);
     };
-    let last = -1;
-    const dot = (col, c, r, x, y) => {
-      const t = ink(col, c, r);
-      if (t === BG) return;
-      if (t !== last) { g.fillStyle = css(t); last = t; }
-      g.fillRect(x, y, size, size);
-    };
-    // sea: one faint dot per degree, an even texture everywhere
-    const seaStep = Math.round(U), SEAC = hex(SEA);
-    for (let r = 2; r < MAP.rows; r += seaStep) if (show[r]) for (let c = 2; c < MAP.cols; c += seaStep) if (!isLand(c, r)) dot(SEAC, c, r, Math.round(c * cs), Math.round(r * cs));
-    // a land dot's tone: terrain picks between the two body tones (dithered, hard steps); coasts facing the
-    // light (north-west) take the lit tone, coasts facing away the shadow tone, so each landmass has an edge
-    const tone = (ramp, c, r) => {
-      if (!isLand(c, r - 1) || !isLand(c - 1, r)) return ramp[3];
-      if (!isLand(c, r + 1) || !isLand(c + 1, r)) return ramp[0];
-      const v = 1 + terrain(c, r), i = Math.floor(v), f = v - i;
-      return ramp[Math.min(2, (B8[(r & 7) * 8 + (c & 7)] + 0.5) / 64 < f ? i + 1 : i)];
-    };
-    const runs = (list, ramp) => {
-      for (let i = 0; i < list.length; i += 3) {
-        const r = list[i];
-        if (!show[r]) continue;
-        const y = Math.round(r * cs) + off;
-        for (let c = list[i + 1], e = c + list[i + 2]; c < e; c++) dot(tone(ramp, c, r), c, r, Math.round(c * cs) + off, y);
+    for (let lr = 0; lr < LR; lr++) {
+      if (lr + 0.5 < r0) continue;
+      for (let lc = 0; lc < LC; lc++) {
+        const v = ledLand[lr * LC + lc];
+        if (!v) { add(SEAT, lc, lr); continue; }
+        const ramp = v === 2 ? WORKT : LANDT;
+        let col;
+        if (!isLed(lc, lr - 1) || !isLed(lc - 1, lr)) col = ramp[3];            // coasts facing the light
+        else if (!isLed(lc, lr + 1) || !isLed(lc + 1, lr)) col = ramp[0];       // coasts facing away
+        else col = ramp[1 + (terrain(lc * K, lr * K) > 0.5 ? 1 : 0)];
+        add(col, lc, lr);
       }
-    };
-    runs(landRuns, LAND);
-    for (const wk of worked) runs(wk.runs, WORK);   // the theme's neutral, no city hue
+    }
+    for (const [c, list] of batches) {
+      g.fillStyle = css(c);
+      g.beginPath();
+      for (let i = 0; i < list.length; i += 2) { g.moveTo(list[i] + rad, list[i + 1]); g.arc(list[i], list[i + 1], rad, 0, Math.PI * 2); }
+      g.fill();
+    }
   };
 
-  // ---- live layer: a pixelfx frame on the same quarter-degree grid as the land dots ----
+  // ---- live layer: a pixelfx frame on the quarter-degree grid, shown through the LED wall ----
   const FW = MAP.cols, FH = MAP.rows;
-  fxc.width = FW; fxc.height = FH;
   const ctx = fxc.getContext('2d');
   const frame = createFrame(FW, FH);
-  const img = ctx.createImageData(FW, FH);
+  const img = new ImageData(FW, FH);
+  // each frame: every LED takes the brightest pixel under it; lit LEDs are drawn as round dots, over a soft bloom
+  const ledc = document.createElement('canvas'); ledc.width = LC; ledc.height = LR;
+  const lctx = ledc.getContext('2d'), limg = lctx.createImageData(LC, LR);
+  const bloomc = document.createElement('canvas'); bloomc.width = Math.ceil(LC / 3); bloomc.height = Math.ceil(LR / 3);
+  const bctx = bloomc.getContext('2d');
+  const lum = new Float32Array(LC * LR);
+  const leds = (px) => {
+    const { W, H, pitch, rad } = geo;
+    if (!W) return;
+    lum.fill(0); limg.data.fill(0);
+    const L = limg.data;
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+      const i = (y * FW + x) * 4, a = px[i + 3];
+      if (!a) continue;
+      const v = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) * a / 255;
+      const j = ((y / K) | 0) * LC + ((x / K) | 0);
+      if (v > lum[j]) { lum[j] = v; const o = j * 4, k = a / 255; L[o] = px[i] * k; L[o + 1] = px[i + 1] * k; L[o + 2] = px[i + 2] * k; L[o + 3] = 255; }
+    }
+    lctx.putImageData(limg, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.imageSmoothingEnabled = true;
+    bctx.clearRect(0, 0, bloomc.width, bloomc.height);
+    bctx.imageSmoothingEnabled = true;
+    bctx.drawImage(ledc, 0, 0, bloomc.width, bloomc.height);
+    ctx.globalAlpha = 0.55; ctx.drawImage(bloomc, 0, 0, W, H);                 // the wide bloom
+    ctx.globalAlpha = 0.35; ctx.drawImage(ledc, 0, 0, W, H);                   // the near halo
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    for (let j = 0; j < lum.length; j++) {                                    // the lit LEDs themselves
+      if (lum[j] < 40) continue;                                            // dark rims stay off, so the land shows through
+      const o = j * 4, lc = j % LC, lr = (j / LC) | 0;
+      ctx.fillStyle = `rgb(${L[o]},${L[o + 1]},${L[o + 2]})`;
+      ctx.beginPath(); ctx.arc((lc + 0.5) * pitch, (lr + 0.5) * pitch, lum[j] > 200 ? rad * 1.15 : rad, 0, Math.PI * 2); ctx.fill();
+    }
+  };
   const P = (k) => [cities[k].c[0], cities[k].c[1]];
   const [hx, hy] = P('tehran');
   const GOLD = cities.tehran.ramp;
@@ -1990,7 +2022,7 @@ const STAT_ICONS = (() => {
       }
     }
     composite(frame, img.data, null);
-    ctx.putImageData(img, 0, 0);
+    leds(img.data);
   };
 
   const fit = () => {
