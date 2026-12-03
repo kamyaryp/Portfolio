@@ -2303,54 +2303,71 @@ const STAT_ICONS = (() => {
   // each at a seeded random spot inside its cell; the ground takes the tile's colour, the mark keeps its own colours
   const lh = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  // each mark: the tile in its full brand colour with a fine dot texture, the symbol solid at full contrast.
+  // Alive, quietly: a slow light sweeps across each tile on its own beat and a few ground dots twinkle.
+  const marks = [];
   const stipple = (el, L) => {
     const img = new Image();
     img.onload = () => {
-      const T = 64, U = 1.5, GX = T / U, G = Math.ceil(GX), RC = 7 / U;
+      const T = 64, U = 1.5, GX = T / U, G = Math.ceil(GX), RC = 7 / U, R7 = 7;
       const off = document.createElement('canvas');
       off.width = img.naturalWidth; off.height = img.naturalHeight;
       const og = off.getContext('2d');
       og.drawImage(img, 0, 0);
       const src = og.getImageData(0, 0, off.width, off.height).data, sc = off.width / L.w;
       const bg = rgb(L.bg || '#1c1a18'), dark = bg[0] + bg[1] + bg[2] < 60;
-      const ground = dark ? [74, 70, 64] : bg.map((v) => Math.round(v + (255 - v) * 0.12));   // the ground's dots, a touch lifted; a black ground reads as warm grey dots
-      const wash = (dark ? [24, 22, 20] : bg.map((v, j) => Math.round(v * 0.72 + [14, 13, 12][j] * 0.28)));   // a solid wash under the dots: the tile reads in its own colour
+      const wash = dark ? [16, 15, 14] : bg;                                                  // the tile, solid, in its own colour
+      const grain = dark ? [56, 53, 49] : bg.map((v) => Math.round(v + (255 - v) * 0.16));  // the dot texture over it
       const ox = Math.round((GX - L.w) / 2 + (L.dx || 0)), oy = Math.round((GX - L.h) / 2);
-      const cv = document.createElement('canvas');
-      cv.width = T; cv.height = T; cv.className = 'vg-row__dots';
-      const g = cv.getContext('2d'), id = g.createImageData(T, T), d = id.data;
-      const R7 = 7;
+      const tile = new Uint8Array(T * T);                   // pixels inside the rounded tile
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
         const ex = Math.max(R7 - (x + 0.5), (x + 0.5) - (T - R7), 0), ey = Math.max(R7 - (y + 0.5), (y + 0.5) - (T - R7), 0);
-        if (ex * ex + ey * ey > R7 * R7) continue;
-        const q = (y * T + x) * 4; d[q] = wash[0]; d[q + 1] = wash[1]; d[q + 2] = wash[2]; d[q + 3] = 255;
+        if (ex * ex + ey * ey <= R7 * R7) tile[y * T + x] = 1;
       }
+      const ground = [], mark = [];                         // [x, y, r, g, b, seed]
       for (let cy = 0; cy < G; cy++) for (let cx = 0; cx < G; cx++) {
         const ex = Math.max(RC - (cx + 0.5), (cx + 0.5) - (GX - RC), 0), ey = Math.max(RC - (cy + 0.5), (cy + 0.5) - (GX - RC), 0);
-        if (ex * ex + ey * ey > RC * RC) continue;          // the tile's rounded corners
+        if (ex * ex + ey * ey > RC * RC) continue;
         const ax = cx - ox, ay = cy - oy;
-        let col = ground, mark = false;
+        let col = null;
         if (ax >= 0 && ay >= 0 && ax < L.w && ay < L.h) {
           const k = (Math.floor((ay + 0.5) * sc) * off.width + Math.floor((ax + 0.5) * sc)) * 4;
-          if (src[k + 3] > 128) { col = [src[k], src[k + 1], src[k + 2]]; mark = true; }
+          if (src[k + 3] > 128) col = [src[k], src[k + 1], src[k + 2]];
         }
-        if (mark) {                                         // the mark: solid cells, a few left out for grain, so it reads at full contrast
-          if (lh(cx * 3 + 1, cy * 7 + 5) < 0.12) continue;
+        if (col) {
           const x0 = Math.round(cx * U), y0 = Math.round(cy * U), x1 = Math.min(T, Math.round((cx + 1) * U)), y1 = Math.min(T, Math.round((cy + 1) * U));
-          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const q = (yy * T + xx) * 4; d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255; }
-          continue;
+          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) mark.push([xx, yy, ...col, cx + cy]);
+        } else {
+          const px = Math.floor((cx + 0.25 + 0.5 * lh(cx * 7 + 3, cy * 13 + L.w)) * U), py = Math.floor((cy + 0.25 + 0.5 * lh(cx * 5 + 11, cy * 3 + L.h)) * U);
+          if (px < T && py < T) ground.push([px, py, ...grain, cx * 31 + cy * 7]);
         }
-        const px = Math.floor((cx + 0.25 + 0.5 * lh(cx * 7 + 3, cy * 13 + L.w)) * U), py = Math.floor((cy + 0.25 + 0.5 * lh(cx * 5 + 11, cy * 3 + L.h)) * U);
-        if (px >= T || py >= T) continue;
-        const q = (py * T + px) * 4;
-        d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255;
       }
-      g.putImageData(id, 0, 0);
+      const cv = document.createElement('canvas');
+      cv.width = T; cv.height = T; cv.className = 'vg-row__dots';
+      const g = cv.getContext('2d'), id = g.createImageData(T, T);
       el.append(cv);
       el.classList.add('is-dots');
+      const seed = marks.length * 1.7;
+      const draw = (t) => {
+        const d = id.data;
+        d.fill(0);
+        for (let i = 0; i < T * T; i++) if (tile[i]) { const q = i * 4; d[q] = wash[0]; d[q + 1] = wash[1]; d[q + 2] = wash[2]; d[q + 3] = 255; }
+        const sweep = ((t * 0.16 + seed) % 1.4) * (GX * 2 + 20) - 10, tw = Math.floor(t * 5);
+        const set = (x, y, r, gg, b, k) => { const q = (y * T + x) * 4; d[q] = r + (255 - r) * k; d[q + 1] = gg + (255 - gg) * k; d[q + 2] = b + (255 - b) * k; d[q + 3] = 255; };
+        for (const [x, y, r, gg, b, s2] of ground) set(x, y, r, gg, b, lh(s2, tw + seed * 10) < 0.02 ? 0.5 : 0);
+        for (const [x, y, r, gg, b, c] of mark) { const e = Math.abs(c - sweep); set(x, y, r, gg, b, e < 4 ? (1 - e / 4) * 0.45 : 0); }
+        g.putImageData(id, 0, 0);
+      };
+      draw(0);
+      marks.push({ draw, el });
     };
     img.src = L.src;
   };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let on = false, raf = 0, last = 0;
+    const loop = (now) => { raf = 0; if (!on) return; if (now - last > 1000 / 12) { last = now; for (const m of marks) m.draw(now / 1000); } raf = requestAnimationFrame(loop); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(rowsEl);
+  }
   rowsEl.querySelectorAll('.vg-row').forEach((row, i) => { const el = row.querySelector('.vg-row__logo'); if (el && LOGOS[roles[i].co]) stipple(el, LOGOS[roles[i].co]); });
   // the tracks in the map's language
   const tracks = [...rowsEl.querySelectorAll('.vg-row')].map((row, i) => {
