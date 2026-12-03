@@ -970,13 +970,15 @@ const STAT_ICONS = (() => {
           if (it.src[k + 3] < 20) continue;
           const r = it.src[k], g = it.src[k + 1], b = it.src[k + 2];
           const px = Math.floor((x + JX[i]) * U), py = Math.floor((y + JY[i]) * U);
-          if (r > 90 && r - b > 50) { dot(px, py, r, g, b); if (r > 250 && g > 200) stars.push([px, py]); continue; }   // the signal colour stays orange
-          let l = Math.min(1, (((0.3 * r + 0.59 * g + 0.11 * b) / 255) ** 1.5) * 1.35 + 0.04);   // more contrast, so outlines and lines read against the body
+          const x0 = Math.round(x * U), y0 = Math.round(y * U), x1 = Math.round((x + 1) * U), y1 = Math.round((y + 1) * U);
+          const cell = (cr, cg, cb) => { for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) dot(xx, yy, cr, cg, cb); };   // solid, like the logos' marks
+          if (r > 90 && r - b > 50) { cell(r, g, b); if (r > 250 && g > 200) stars.push([px, py]); continue; }   // the signal colour stays orange
+          let l = Math.min(1, ((0.3 * r + 0.59 * g + 0.11 * b) / 255) * 1.25 + 0.06);   // full tone: the icon as bright as the logos
           const sh = Math.abs(x + y - sweep);
           if (sh < 3) l = Math.min(1, l + (1 - sh / 3) * 0.5);                 // the shine
           if (hsh(i + tw * 131, 17) < 0.025) l = 1;                             // a few dots twinkle
           const v = Math.round(28 + 227 * l);
-          dot(px, py, v, (v * 0.985) | 0, (v * 0.955) | 0);
+          cell(v, (v * 0.975) | 0, (v * 0.93) | 0);
         }
         for (const [x, y] of stars) for (let q = 1; q <= 3; q++) { const c = STAR[q - 1]; dot(x + q, y, ...c); dot(x - q, y, ...c); dot(x, y + q, ...c); dot(x, y - q, ...c); }
         it.ctx.putImageData(it.img, 0, 0);
@@ -1565,6 +1567,11 @@ const STAT_ICONS = (() => {
     // Body content waits (hidden) until the menu is written, then rises into focus piece by piece.
     const items = [...document.querySelectorAll('.view:not([hidden]) [data-reveal]')];
     items.forEach((el, i) => {
+      if (el.classList.contains('xmap')) {               // the pinned map: opacity only, on its own layer (a transform here would unpin it)
+        const m = el.querySelector('.xmap__inner') || el, a = m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: BODY_AT + i * 110, easing: 'ease-out', fill: 'both' });
+        a.finished.then(() => a.cancel(), () => {});
+        return;
+      }
       const a = el.animate([
         { opacity: 0, transform: 'translateY(16px)', filter: 'blur(10px)' },
         { opacity: 1, transform: 'none', filter: 'blur(0px)' }
@@ -3104,7 +3111,10 @@ const STAT_ICONS = (() => {
         const k = i * 4;
         if (art[k + 3] < 24) continue;
         const ax = i % FW, ay = (i - ax) / FW, x0 = ax * PX * DK + JIT[i * 2], y0 = ay * PX * DK + JIT[i * 2 + 1];
-        for (let v = 0; v < DK; v++) for (let u = 0; u < DK; u++) { const q = ((y0 + v) * CW + x0 + u) * 4; d[q] = art[k]; d[q + 1] = art[k + 1]; d[q + 2] = art[k + 2]; d[q + 3] = 255; }
+        const cx0 = ax * PX * DK, cy0 = ay * PX * DK, S2 = PX * DK, cr = art[k], cg = art[k + 1], cb = art[k + 2];
+        for (let v = 0; v < S2; v++) for (let u = 0; u < S2; u++) { const q = ((cy0 + v) * CW + cx0 + u) * 4; d[q] = cr; d[q + 1] = cg; d[q + 2] = cb; d[q + 3] = 255; }   // the cell, solid
+        const lr = cr + (246 - cr) * 0.22, lg = cg + (239 - cg) * 0.22, lb = cb + (228 - cb) * 0.22;                                          // its dot, a step lighter
+        for (let v = 0; v < DK; v++) for (let u = 0; u < DK; u++) { const q = ((y0 + v) * CW + x0 + u) * 4; d[q] = lr; d[q + 1] = lg; d[q + 2] = lb; }
       }
       ctx.putImageData(img, 0, 0);
     };
