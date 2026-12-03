@@ -860,7 +860,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
 // lit from the top left, one signal colour. Geometry is laid out on a 24-unit sketch and mapped onto the 32 grid.
 const STAT_ICONS = (() => {
   const { hex } = PFX;
-  const P = ['#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#ece8e1', '#ffffff'].map(hex);   // paper ramp, dark to white
+  const P = ['#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#ece8e1', '#f6efe4'].map(hex);   // paper ramp, dark to white
   const S = ['#6b2408', '#FF5B1F', '#FF8A57', '#FFD2BD'].map(hex);                       // the signal ramp
   const TAU = Math.PI * 2, G = 32, M = G - 1, K = G / 24;
   const f = (v) => (v + 0.5) * K - 0.5;                                                 // a sketch position on the 32 grid
@@ -1854,8 +1854,8 @@ const STAT_ICONS = (() => {
   };
   const COUNTRY = { 'Iran': 'gold', 'United Arab Emirates': 'neon', 'Germany': 'arcane', 'Armenia': 'ember', 'United States of America': 'cyber', 'Portugal': 'heal' };
   // neutral cream markers; Tehran and the packets carry the one signal colour
-  const NEUT = ['#1a1917', '#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#d9d4ca', '#ece8e1', '#ffffff'].map(hex);
-  const SIGR = ['#1a1917', '#3a3835', '#6b6862', '#a8a49c', '#d9d5cd', '#ece9e3', '#f7f5f1', '#ffffff'].map(hex);
+  const NEUT = ['#1a1917', '#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#d9d4ca', '#ece8e1', '#f6efe4'].map(hex);
+  const SIGR = ['#1a1917', '#3a3835', '#6b6862', '#a8a49c', '#d9d4ca', '#ece8e1', '#f2ebe0', '#f6efe4'].map(hex);   // warm whites, after the site's cream
   for (const k in cities) cities[k].ramp = cities[k].home ? SIGR : NEUT;
 
   const decode = (rle) => {
@@ -1967,8 +1967,8 @@ const STAT_ICONS = (() => {
   for (let i = 0; i < N; i++) if (KIND[i]) LIST.push(i);
   const LI = Int32Array.from(LIST);
   // colour tables: kind × light level (0..16) × cloud level (0..8)
-  const BGc = hex('#0e0d0c'), CLOUD = hex('#f2efe9'), LAMP = ['#6b6862', '#b9b5ad', '#e6e2da', '#f6f3ee', '#ffffff'].map(hex);
-  const BASE = [0, hex('#44423e'), hex('#66635d'), hex('#75726b'), hex('#c9c4ba'), hex('#fbf8f2')];
+  const BGc = hex('#0e0d0c'), CLOUD = hex('#ece8e1'), LAMP = ['#6b6862', '#b9b4a9', '#e3dcd0', '#efe7da', '#f6efe4'].map(hex);
+  const BASE = [0, hex('#44423e'), hex('#66635d'), hex('#75726b'), hex('#c9c4ba'), hex('#f2ebe0')];
   const LUT = new Uint32Array(6 * 17 * 9);
   for (let k = 1; k < 6; k++) for (let l = 0; l <= 16; l++) for (let q = 0; q <= 8; q++)
     LUT[(k * 17 + l) * 9 + q] = mix(mix(BGc, BASE[k], 0.25 + 0.75 * l / 16), CLOUD, q / 8 * 0.18 * (0.3 + 0.7 * l / 16));
@@ -2111,7 +2111,7 @@ const STAT_ICONS = (() => {
       return { k: rt.k, pts: out, offset: rt.offset };
     });
   };
-  const WHITE = hex('#ffffff'), BGc2 = hex('#0e0d0c');
+  const WHITE = hex('#f6efe4'), BGc2 = hex('#0e0d0c');
   // brighten what is already there toward white; on bare ground light a dot on every other pixel, so a glow stays stippled
   const lift = (x, y, k, onlyDots = false) => {
     if (x < 0 || y < 0 || x >= LW || y >= LH || k <= 0.01) return;
@@ -2310,11 +2310,18 @@ const STAT_ICONS = (() => {
       og.drawImage(img, 0, 0);
       const src = og.getImageData(0, 0, off.width, off.height).data, sc = off.width / L.w;
       const bg = rgb(L.bg || '#1c1a18'), dark = bg[0] + bg[1] + bg[2] < 60;
-      const ground = dark ? [44, 42, 39] : bg.map((v, j) => Math.round(v * 0.62 + [14, 13, 12][j] * 0.38));   // the ground a step down so the mark leads; a black ground still reads as dim dots
+      const ground = dark ? [62, 59, 55] : bg;              // the ground's dots in the tile's own colour; a black ground reads as warm grey dots
+      const wash = (dark ? [26, 25, 23] : bg.map((v, j) => Math.round(v * 0.34 + [14, 13, 12][j] * 0.66)));   // a solid wash under the dots, so the tile reads filled
       const ox = Math.round((GX - L.w) / 2 + (L.dx || 0)), oy = Math.round((GX - L.h) / 2);
       const cv = document.createElement('canvas');
       cv.width = T; cv.height = T; cv.className = 'vg-row__dots';
       const g = cv.getContext('2d'), id = g.createImageData(T, T), d = id.data;
+      const R7 = 7;
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        const ex = Math.max(R7 - (x + 0.5), (x + 0.5) - (T - R7), 0), ey = Math.max(R7 - (y + 0.5), (y + 0.5) - (T - R7), 0);
+        if (ex * ex + ey * ey > R7 * R7) continue;
+        const q = (y * T + x) * 4; d[q] = wash[0]; d[q + 1] = wash[1]; d[q + 2] = wash[2]; d[q + 3] = 255;
+      }
       for (let cy = 0; cy < G; cy++) for (let cx = 0; cx < G; cx++) {
         const ex = Math.max(RC - (cx + 0.5), (cx + 0.5) - (GX - RC), 0), ey = Math.max(RC - (cy + 0.5), (cy + 0.5) - (GX - RC), 0);
         if (ex * ex + ey * ey > RC * RC) continue;          // the tile's rounded corners
@@ -2767,28 +2774,28 @@ const STAT_ICONS = (() => {
   const heatEl = document.getElementById('bubbles');
   if (heatEl && F && DOMAINS_VIEW === 'heat') {
     heatEl.className = 'heat';
-    // one flat colour per domain, each built into a pixelfx-style ramp (dark to white-hot). commerce takes Digikala's red,
-    // crypto & Web3 AbanTether's blue; the rest are vivid at the same weight and kept clear of those two hues
+    // one flat colour per domain, each built into a pixelfx-style ramp (dark to warm white), all from the site's palette:
+    // the largest domain takes the orange signal, the rest alternate deeper oranges and warm greys so neighbours stay apart
     const items = [
-      { d: 'E-commerce & Q-commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
-      { d: 'Crypto & Web3', code: 'WEB3', m: 32, base: '#2E46DE' },
-      { d: 'UI kits & assets', code: 'KIT', m: 6, base: '#E8960C', current: true },
-      { d: 'Landing pages', code: 'LP', m: 6, base: '#14A858' },
-      { d: 'SaaS, CRM & cloud', code: 'SAAS', m: 5, base: '#00ADC0' },
-      { d: 'System design', code: 'SYS', m: 4, base: '#4E7391' },
-      { d: 'Media & VOD', code: 'VOD', m: 3, base: '#9A4DF5' },
-      { d: 'Insurtech', code: 'INS', m: 2, base: '#8DB616' },
-      { d: 'Game UI', code: 'GAME', m: 2, base: '#FF6A1F' },
-      { d: 'AI music tech', code: 'AI', m: 1, base: '#6B63F2' },
-      { d: 'Travel booking', code: 'TRV', m: 1, base: '#2AA6E8' },
-      { d: 'GovTech', code: 'GOV', m: 1, base: '#A8A296' },
-      { d: 'Edtech', code: 'EDU', m: 1, base: '#E3B91B' },
-      { d: 'Beauty booking', code: 'BTY', m: 1, base: '#E04BB8' }
+      { d: 'E-commerce & Q-commerce', code: 'COM', m: 33, base: '#FF5B1F', current: true },
+      { d: 'Crypto & Web3', code: 'WEB3', m: 32, base: '#6E6A63' },
+      { d: 'UI kits & assets', code: 'KIT', m: 6, base: '#C24A1C', current: true },
+      { d: 'Landing pages', code: 'LP', m: 6, base: '#8A857C' },
+      { d: 'SaaS, CRM & cloud', code: 'SAAS', m: 5, base: '#E0652C' },
+      { d: 'System design', code: 'SYS', m: 4, base: '#57534D' },
+      { d: 'Media & VOD', code: 'VOD', m: 3, base: '#9E3F16' },
+      { d: 'Insurtech', code: 'INS', m: 2, base: '#7F7A72' },
+      { d: 'Game UI', code: 'GAME', m: 2, base: '#FF7A45' },
+      { d: 'AI music tech', code: 'AI', m: 1, base: '#4A4743' },
+      { d: 'Travel booking', code: 'TRV', m: 1, base: '#B5541F' },
+      { d: 'GovTech', code: 'GOV', m: 1, base: '#66625A' },
+      { d: 'Edtech', code: 'EDU', m: 1, base: '#D4612A' },
+      { d: 'Beauty booking', code: 'BTY', m: 1, base: '#8F4A2A' }
     ];
     const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
     const toHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
     const tint = (c, to, k) => c.map((v, n) => v + (to[n] - v) * k);
-    const rampOf = (base) => { const c = hx(base), K = [0, 0, 0], W = [255, 255, 255];
+    const rampOf = (base) => { const c = hx(base), K = [14, 13, 12], W = [246, 239, 228];   // dark to the page colour, light to warm white
       return [tint(c, K, 0.85), tint(c, K, 0.62), tint(c, K, 0.12), c, tint(c, W, 0.3), tint(c, W, 0.55), tint(c, W, 0.8), W].map(toHex); };
     for (const it of items) it.hexes = rampOf(it.base);
     const TOTAL = items.reduce((a, b) => a + b.m, 0);
