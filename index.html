@@ -650,6 +650,11 @@ body { overflow-x: clip; }
 .stat__what { font-size: var(--fs-base); color: var(--fg); }
 .stat__src { font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
 .stat__what, .stat__src { text-wrap: balance; }
+/* About cards are frosted glass, like the top bar: the pinned map shows through, softly blurred.
+   The glass sits on each card as a whole (one backdrop layer per card), the stat dividers are outlines over the 1px gaps */
+#view-about .stats, #view-about .card-panel { background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#view-about .stat { background: transparent; outline: 1px solid var(--line); }
+#view-about .card-bar, #view-about .vg-bar { background: color-mix(in srgb, var(--fg) 3%, transparent); }   /* the title bars stay a shade lighter without stacking a second fill */
 
 /* domains: packed bubbles drawn as pixel dots, labels in HTML on top */
 /* domains: a chip on a board. Board and package run full width; the package matches the content column */
