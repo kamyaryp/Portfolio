@@ -2396,7 +2396,7 @@ const STAT_ICONS = (() => {
             const jx = lh(i * 31 + u * 7 + tr.n * 101, v * 13 + 3), jy = lh(i * 17 + u * 3, v * 29 + tr.n * 7 + 1);
             const px = Math.floor(cx - side / 2 + (u + 0.2 + 0.6 * jx) * side / cells), py = Math.floor(cy - side / 2 + (v + 0.2 + 0.6 * jy) * side / cells);
             let c = ON;
-            if (now) c = (Math.floor(t * 1.9) % 2 === 0) ? SIG : (lh(u + v * 9, Math.floor(t * 8)) < 0.5 ? SIG2 : SIG);
+            if (now) { if (Math.floor(t / 0.53) % 2) continue; c = lh(u * 3 + v, 9) < 0.3 ? SIG2 : SIG; }   // the current quarter: orange, blinking on and off like the cursor
             else if (Math.abs(i - shine) < 1.2) c = LIT;                    // a slow shine runs along the worked quarters
             else if (lh(i * 5 + u, v * 11 + Math.floor(t * 6) + tr.n) < 0.03) c = LIT;   // a few dots twinkle
             for (let yy = 0; yy < DS; yy++) for (let xx = 0; xx < DS; xx++) put(px + xx, py + yy, c);   // a dot is 1 CSS px
@@ -2848,23 +2848,23 @@ const STAT_ICONS = (() => {
   const heatEl = document.getElementById('bubbles');
   if (heatEl && F && DOMAINS_VIEW === 'heat') {
     heatEl.className = 'heat';
-    // one flat colour per domain, each built into a pixelfx-style ramp (dark to warm white), all from the site's palette:
-    // the largest domain takes the orange signal, the rest alternate deeper oranges and warm greys so neighbours stay apart
+    // one colour per domain, each built into a pixelfx-style ramp (dark to warm white): commerce takes Digikala's red,
+    // crypto & Web3 AbanTether's blue, the rest vivid and kept apart. Drawn in the map's language: every art pixel is one fine dot
     const items = [
-      { d: 'E-commerce & Q-commerce', code: 'COM', m: 33, base: '#FF5B1F', current: true },
-      { d: 'Crypto & Web3', code: 'WEB3', m: 32, base: '#6E6A63' },
-      { d: 'UI kits & assets', code: 'KIT', m: 6, base: '#C24A1C', current: true },
-      { d: 'Landing pages', code: 'LP', m: 6, base: '#8A857C' },
-      { d: 'SaaS, CRM & cloud', code: 'SAAS', m: 5, base: '#E0652C' },
-      { d: 'System design', code: 'SYS', m: 4, base: '#57534D' },
-      { d: 'Media & VOD', code: 'VOD', m: 3, base: '#9E3F16' },
-      { d: 'Insurtech', code: 'INS', m: 2, base: '#7F7A72' },
-      { d: 'Game UI', code: 'GAME', m: 2, base: '#FF7A45' },
-      { d: 'AI music tech', code: 'AI', m: 1, base: '#4A4743' },
-      { d: 'Travel booking', code: 'TRV', m: 1, base: '#B5541F' },
-      { d: 'GovTech', code: 'GOV', m: 1, base: '#66625A' },
-      { d: 'Edtech', code: 'EDU', m: 1, base: '#D4612A' },
-      { d: 'Beauty booking', code: 'BTY', m: 1, base: '#8F4A2A' }
+      { d: 'E-commerce & Q-commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
+      { d: 'Crypto & Web3', code: 'WEB3', m: 32, base: '#2E46DE' },
+      { d: 'UI kits & assets', code: 'KIT', m: 6, base: '#E8960C', current: true },
+      { d: 'Landing pages', code: 'LP', m: 6, base: '#14A858' },
+      { d: 'SaaS, CRM & cloud', code: 'SAAS', m: 5, base: '#00ADC0' },
+      { d: 'System design', code: 'SYS', m: 4, base: '#4E7391' },
+      { d: 'Media & VOD', code: 'VOD', m: 3, base: '#9A4DF5' },
+      { d: 'Insurtech', code: 'INS', m: 2, base: '#8DB616' },
+      { d: 'Game UI', code: 'GAME', m: 2, base: '#FF6A1F' },
+      { d: 'AI music tech', code: 'AI', m: 1, base: '#6B63F2' },
+      { d: 'Travel booking', code: 'TRV', m: 1, base: '#2AA6E8' },
+      { d: 'GovTech', code: 'GOV', m: 1, base: '#A8A296' },
+      { d: 'Edtech', code: 'EDU', m: 1, base: '#E3B91B' },
+      { d: 'Beauty booking', code: 'BTY', m: 1, base: '#E04BB8' }
     ];
     const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
     const toHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
@@ -2904,7 +2904,7 @@ const STAT_ICONS = (() => {
       return out;
     };
 
-    let blocks = [], wires = [], nodes = [], tip = null, frame = null, img = null, ctx = null, FW = 0, FH = 0, revealAt = null;
+    let blocks = [], wires = [], nodes = [], tip = null, frame = null, img = null, ctx = null, FW = 0, FH = 0, revealAt = null, art = null, JIT = null, DK = 1;
     const layout = () => {
       const W = heatEl.clientWidth;
       if (!W) return false;
@@ -2912,13 +2912,17 @@ const STAT_ICONS = (() => {
       FW = Math.floor(W / PX); FH = Math.floor((phone ? W * 1.7 : Math.min(620, W * 0.46)) / PX);
       heatEl.innerHTML = '';
       const cv = document.createElement('canvas');
-      cv.width = FW; cv.height = FH;
+      DK = Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1)));
+      cv.width = FW * PX * DK; cv.height = FH * PX * DK;
       cv.style.width = FW * PX + 'px'; cv.style.height = FH * PX + 'px';
       cv.setAttribute('aria-hidden', 'true');
       heatEl.append(cv);
       ctx = cv.getContext('2d');
       frame = F.createFrame(FW, FH);
-      img = ctx.createImageData(FW, FH);
+      img = ctx.createImageData(cv.width, cv.height);
+      art = new Uint8ClampedArray(FW * FH * 4);
+      JIT = new Uint8Array(FW * FH * 2);
+      for (let i = 0; i < FW * FH; i++) { JIT[i * 2] = Math.floor(hash(i, 41) * (PX * DK - DK + 1)); JIT[i * 2 + 1] = Math.floor(hash(i, 43) * (PX * DK - DK + 1)); }
       const rects = squarify(items.map((it) => it.m), 0, 0, FW + SEAM, FH + SEAM);   // the last seam falls outside, so outer panels sit flush
       blocks = rects.map((r, i) => {
         const it = items[i];
@@ -3044,6 +3048,10 @@ const STAT_ICONS = (() => {
         const r = b.ramp, start = b.i * 0.07;                              // big panels boot first
         const boot = Math.max(0, Math.min(1, (since - start) / 0.9));
         fillPanel(p, b, boot > 0 ? r[2] : r[0]);
+        if (boot > 0) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {   // the rim: every edge cell a step lighter, like the active countries' borders
+          if (!inPanel(b, x, y)) continue;
+          if (y === b.y || x === b.x || y === b.y + b.h - 1 || x === b.x + b.w - 1 || !inPanel(b, x, y - 1) || !inPanel(b, x - 1, y) || !inPanel(b, x, y + 1) || !inPanel(b, x + 1, y)) p.put(x, y, r[4], 1);
+        }
         const slot = Math.floor(t * b.rate * (b.current ? 1.6 : 1));
         const m = b.mask;
         b.traces = b.traces.filter((q) => q.pts.length > 2 && (t - q.t0) * TRACE_SPEED < q.pts.length + TAIL + LINGER * TRACE_SPEED);
@@ -3089,7 +3097,15 @@ const STAT_ICONS = (() => {
         if (boot > 0 && boot < 1) p.rect(b.x + CORNER[0], b.y, b.w - 2 * CORNER[0], 1, r[5]);           // the boot line runs along the panel's top edge
         b.lab.classList.toggle('is-on', boot >= 0.6);
       }
-      F.composite(frame, img.data, null);
+      F.composite(frame, art, null);
+      const d = img.data, CW = FW * PX * DK;           // every 2 x 2 CSS px art cell becomes one 1 CSS px dot at a seeded spot inside it
+      d.fill(0);
+      for (let i = 0; i < FW * FH; i++) {
+        const k = i * 4;
+        if (art[k + 3] < 24) continue;
+        const ax = i % FW, ay = (i - ax) / FW, x0 = ax * PX * DK + JIT[i * 2], y0 = ay * PX * DK + JIT[i * 2 + 1];
+        for (let v = 0; v < DK; v++) for (let u = 0; u < DK; u++) { const q = ((y0 + v) * CW + x0 + u) * 4; d[q] = art[k]; d[q + 1] = art[k + 1]; d[q + 2] = art[k + 2]; d[q + 3] = 255; }
+      }
       ctx.putImageData(img, 0, 0);
     };
 
