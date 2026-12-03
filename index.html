@@ -592,31 +592,18 @@ body { overflow-x: clip; }
 /* full-bleed: the map spans the whole window, outside the content column */
 .xmap { position: relative; width: var(--page-w, 100%); max-width: none; margin: 0 calc((100% - var(--page-w, 100%)) / 2); overflow: clip; }
 
-.xmap__inner { position: relative; will-change: transform; }
+.xmap__inner { position: fixed; z-index: -1; will-change: transform; }   /* pinned to the window; the page scrolls over it */
 .xmap canvas, .xmap svg { display: block; width: 100%; height: auto; }
-#xmap-fx { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.xmap__label {
-  position: absolute;
-  display: grid;
-  gap: 4px;
-  white-space: nowrap;
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  line-height: 1.3;
-  color: var(--fg);
-  pointer-events: none;
-  padding: 4px max(8px, 0.5em);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  transition: opacity 240ms ease;
-}
-.xmap__label b { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.xmap__label b::before { content: ""; width: 6px; height: 6px; background: var(--c, var(--fg)); flex: none; }
-.xmap__label--ul b, .xmap__label--dl b { justify-content: flex-end; }
-.xmap__label span { color: var(--muted); }
+#xmap-land { image-rendering: pixelated; }
+#xmap-fx { display: none; }   /* routes, packets and markers now draw into the land canvas in the same 1 px dots */
+/* map labels: tiny cards from the card system, the city on a surface bar, the team below */
+.xmap__label { position: absolute; display: grid; white-space: nowrap; font-family: var(--font-body); color: var(--fg); pointer-events: none; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; transition: opacity 240ms ease; }
+.xmap__label b { display: flex; align-items: center; padding: 6px 8px; font-size: 0.8125rem; line-height: 1.3; font-weight: 600; background: var(--surface); border-bottom: 1px solid var(--line); }
+.xmap__label span { display: flex; padding: 6px 8px; font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: var(--muted); }
 .xmap__label--ur { transform: translate(16px, calc(-100% - 8px)); }
 .xmap__label--dr { transform: translate(16px, 10px); }
-.xmap__label--ul { transform: translate(calc(-100% - 16px), calc(-100% - 8px)); text-align: right; }
-.xmap__label--dl { transform: translate(calc(-100% - 16px), 10px); text-align: right; }
+.xmap__label--ul { transform: translate(calc(-100% - 16px), calc(-100% - 8px)); }
+.xmap__label--dl { transform: translate(calc(-100% - 16px), 10px); }
 .xmap__label--r { transform: translate(16px, -50%); }
 
 /* About sections under the map */
@@ -810,10 +797,11 @@ body { overflow-x: clip; }
 }
 @media (max-width: 900px) {
   .xmap__label span { display: none; }
+  .xmap__label b { border-bottom: 0; }
 }
 @media (max-width: 900px) {
   /* keep Dubai's label off the right edge on small screens */
-  .xmap__label--r { transform: translate(calc(-100% - 16px), 10px); text-align: right; }
+  .xmap__label--r { transform: translate(calc(-100% - 16px), 10px); }
 }
 
 @media (max-width: 900px) {
@@ -1791,7 +1779,7 @@ const STAT_ICONS = (() => {
   });
 })();
 
-/* About: pixel map (0.25° per land dot, equirectangular, 130°W–70°E, 70°N–8°N), full width under the top bar.
+/* About: stippled pixel map (one 1 px dot per 0.25° land cell, at a seeded random spot in its cell), full width under the top bar, pinned while the page scrolls.
    Land is a static dot grid on one canvas; routes, packets, markers and their glow are a live pixelfx frame
    (half-degree art pixels, a color buffer plus an additive light buffer) on a second canvas.
    Each city has its own palette ramp (pixelfx PAL); the countries worked with stay in the theme's neutrals. */
@@ -1820,7 +1808,10 @@ const STAT_ICONS = (() => {
     la: { ll: [-118.24, 34.05], name: 'Los Angeles', note: 'Gala', pos: 'dr', pal: 'cyber' }
   };
   const COUNTRY = { 'Iran': 'gold', 'United Arab Emirates': 'neon', 'Germany': 'arcane', 'Armenia': 'ember', 'United States of America': 'cyber', 'Portugal': 'heal' };
-  for (const k in cities) cities[k].ramp = R(cities[k].pal);
+  // neutral cream markers; Tehran and the packets carry the one signal colour
+  const NEUT = ['#1a1917', '#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#d9d4ca', '#ece8e1', '#ffffff'].map(hex);
+  const SIGR = ['#1a1917', '#3a3835', '#6b6862', '#a8a49c', '#d9d5cd', '#ece9e3', '#f7f5f1', '#ffffff'].map(hex);
+  for (const k in cities) cities[k].ramp = cities[k].home ? SIGR : NEUT;
 
   const decode = (rle) => {
     const out = [];
@@ -1843,7 +1834,7 @@ const STAT_ICONS = (() => {
     lab.dataset.city = k;
     lab.style.left = (c.c[0] / MAP.cols) * 100 + '%';
     lab.style.top = (c.c[1] / MAP.rows) * 100 + '%';
-    lab.style.setProperty('--c', PAL[c.pal][5]);
+    lab.style.setProperty('--c', '#ECE8E1');
     lab.innerHTML = `<b>${c.name}</b><span>${c.note}</span>`;
     inner.append(lab);
   }
@@ -1883,77 +1874,133 @@ const STAT_ICONS = (() => {
   for (const wk of worked) for (let i = 0; i < wk.runs.length; i += 3) workedMask.fill(1, wk.runs[i] * MAP.cols + wk.runs[i + 1], wk.runs[i] * MAP.cols + wk.runs[i + 1] + wk.runs[i + 2]);
   const css = (n) => `rgb(${n & 255},${(n >>> 8) & 255},${(n >>> 16) & 255})`;
 
+  // ---- live land: one fine dot per quarter-degree cell, each at a seeded random spot inside its cell (even density, no grid).
+  // Every frame the dots are re-lit like the real planet, sped up: the day/night terminator sweeps west (a day per minute),
+  // the night side dims and its towns light up; clouds ride the westerlies in the mid-latitudes and the trade winds in the
+  // tropics, thin over the deserts and thick on the storm track, brightening the land under the sun and stippling the sea.
+  // Countries worked with are a lighter ink, with a slightly brighter rim on their borders.
+  const gc = MAP.cols, gr = MAP.rows, N = gc * gr, RAD = Math.PI / 180;
+  const box1 = (src, rad) => {
+    const tmp = new Float32Array(N), out = new Float32Array(N);
+    for (let r = 0; r < gr; r++) { let s = 0; for (let c = -rad; c <= rad; c++) s += src[r * gc + Math.min(gc - 1, Math.max(0, c))];
+      for (let c = 0; c < gc; c++) { tmp[r * gc + c] = s / (2 * rad + 1); s += src[r * gc + Math.min(gc - 1, c + rad + 1)] - src[r * gc + Math.max(0, c - rad)]; } }
+    for (let c = 0; c < gc; c++) { let s = 0; for (let r = -rad; r <= rad; r++) s += tmp[Math.min(gr - 1, Math.max(0, r)) * gc + c];
+      for (let r = 0; r < gr; r++) { out[r * gc + c] = s / (2 * rad + 1); s += tmp[Math.min(gr - 1, r + rad + 1) * gc + c] - tmp[Math.max(0, r - rad) * gc + c]; } }
+    return out;
+  };
+  const JX = new Float32Array(N), JY = new Float32Array(N), RND = new Float32Array(N);   // seeded, stable across repaints
+  for (let i = 0; i < N; i++) { const c = i % gc, r = i / gc | 0; JX[i] = 0.1 + 0.8 * hash(c * 3 + 7, r * 5 + 11); JY[i] = 0.1 + 0.8 * hash(c * 7 + 3, r * 2 + 19); RND[i] = hash(c * 11 + 5, r * 13 + 1); }
+  // what each cell is: 0 nothing, 1 sea (may carry cloud), 2 coast spray, 3 land, 4 worked, 5 worked border
+  const KIND = new Uint8Array(N), TOWN = new Uint8Array(N);
+  {
+    const W = (c, r) => c >= 0 && r >= 0 && c < gc && r < gr && workedMask[r * gc + c];
+    const near = box1(Float32Array.from(landMask), 2);
+    for (let r = 0; r < gr; r++) for (let c = 0; c < gc; c++) {
+      const i = r * gc + c;
+      if (landMask[i]) {
+        KIND[i] = !workedMask[i] ? 3 : (!W(c, r - 1) || !W(c - 1, r) || !W(c, r + 1) || !W(c + 1, r)) ? 5 : 4;
+        const coast = !isLand(c, r - 1) || !isLand(c - 1, r) || !isLand(c, r + 1) || !isLand(c + 1, r);
+        const dens = (workedMask[i] ? 2.4 : 1) * (coast ? 3 : 1) * (0.4 + 1.2 * terrain(c, r));
+        const pop = (2 * vnoise(c / 34 + 7, r / 34 + 3)) ** 2.2;                     // people cluster: some regions glow, others stay dark
+        TOWN[i] = RND[i] < 0.0016 * dens * pop ? 2 : RND[i] < 0.02 * dens * (0.3 + pop) ? 1 : 0;      // 2: a city, 1: a town; thicker on coasts
+      } else if (near[i] > 0 && hash(c + 5, r * 3 + 1) < near[i] * 0.5) KIND[i] = 2;
+      else if (RND[i] < 0.4) KIND[i] = 1;
+    }
+  }
+  // the warm halo around each city at night (strength 0..1 per cell)
+  const HALO = new Float32Array(N);
+  for (let i = 0; i < N; i++) if (TOWN[i] === 2) {
+    const c = i % gc, r = i / gc | 0;
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+      const cc = c + dx, rr = r + dy, d = Math.hypot(dx, dy);
+      if (cc < 0 || rr < 0 || cc >= gc || rr >= gr || d > 6.2) continue;
+      const j = rr * gc + cc;
+      HALO[j] = Math.max(HALO[j], (1 - d / 6.2) ** 1.3);
+    }
+  }
+  const LIST = [];                                    // cells that ever draw, in scan order
+  for (let i = 0; i < N; i++) if (KIND[i]) LIST.push(i);
+  const LI = Int32Array.from(LIST);
+  // colour tables: kind × light level (0..16) × cloud level (0..8)
+  const BGc = hex('#0e0d0c'), CLOUD = hex('#f2efe9'), LAMP = ['#6b6862', '#b9b5ad', '#e6e2da', '#f6f3ee', '#ffffff'].map(hex);
+  const BASE = [0, hex('#44423e'), hex('#66635d'), hex('#75726b'), hex('#c9c4ba'), hex('#fbf8f2')];
+  const LUT = new Uint32Array(6 * 17 * 9);
+  for (let k = 1; k < 6; k++) for (let l = 0; l <= 16; l++) for (let q = 0; q <= 8; q++)
+    LUT[(k * 17 + l) * 9 + q] = mix(mix(BGc, BASE[k], 0.25 + 0.75 * l / 16), CLOUD, q / 8 * 0.18 * (0.3 + 0.7 * l / 16));
+  const sinLat = new Float32Array(gr), cosLat = new Float32Array(gr), band = new Float32Array(gr), wWest = new Float32Array(gr);
+  for (let r = 0; r < gr; r++) {
+    const lat = MAP.top - (r + 0.5) * MAP.step;
+    sinLat[r] = Math.sin(lat * RAD); cosLat[r] = Math.cos(lat * RAD);
+    // climatology: the storm track and the doldrums cloud up, the subtropical deserts stay clear
+    band[r] = 0.16 * Math.exp(-(((lat - 52) / 12) ** 2)) + 0.12 * Math.exp(-(((lat - 6) / 6) ** 2)) - 0.2 * Math.exp(-(((lat - 24) / 8) ** 2));
+    wWest[r] = Math.min(1, Math.max(0, (lat - 18) / 14));      // 1: westerlies, 0: trade winds
+  }
+  // clouds on a coarse grid (4 × 4 cells), sampled bilinearly
+  const CG = 4, CW = Math.ceil(gc / CG) + 2, CH = Math.ceil(gr / CG) + 2, CF = new Float32Array(CW * CH);
+  const cloudField = (t) => {
+    for (let y = 0; y < CH; y++) {
+      const r = Math.min(gr - 1, y * CG), ww = wWest[r], bd = band[r];
+      for (let x = 0; x < CW; x++) {
+        const cx = x * CG, cy = y * CG;
+        const west = 0.65 * vnoise((cx - t * 7) / 46, cy / 24 + t * 0.004) + 0.35 * vnoise((cx - t * 9) / 15, cy / 10 + 40);   // eastbound
+        const trade = 0.65 * vnoise((cx + t * 4) / 40 + 90, cy / 20 + t * 0.004) + 0.35 * vnoise((cx + t * 5) / 13 + 70, cy / 9);   // westbound
+        CF[y * CW + x] = west * ww + trade * (1 - ww) + bd;
+      }
+    }
+  };
+  const cosC = new Float32Array(gc);
+  const DAY = 60;                                     // seconds for one turn of the planet
+  let lctx = null, limg = null, lbuf = null, PX = null, lastLand = -1, LW = 0, LH = 0, overlay = null;
+  const drawLand = (t) => {
+    if (!lbuf) return;
+    cloudField(t);
+    const sunLon = 60 - ((t / DAY) % 1) * 360, dec = 14 * RAD, sd = Math.sin(dec), cd = Math.cos(dec);   // the sun runs west, northern summer
+    for (let c = 0; c < gc; c++) cosC[c] = Math.cos((MAP.left + (c + 0.5) * MAP.step - sunLon) * RAD);
+    lbuf.fill(0);
+    for (let n = 0; n < LI.length; n++) {
+      const i = LI[n], k = KIND[i], r = i / gc | 0, c = i - r * gc;
+      const cz = sinLat[r] * sd + cosLat[r] * cd * cosC[c];
+      const day = cz <= -0.1 ? 0 : cz >= 0.12 ? 1 : (cz + 0.1) / 0.22;
+      // cloud: bilinear from the coarse grid, then a soft threshold
+      const fx = c / CG, fy = r / CG, x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0, j = y0 * CW + x0;
+      const cl = (CF[j] * (1 - ax) + CF[j + 1] * ax) * (1 - ay) + (CF[j + CW] * (1 - ax) + CF[j + CW + 1] * ax) * ay;
+      const cv = cl < 0.6 ? 0 : cl > 0.85 ? 1 : (cl - 0.6) / 0.25;
+      if (k === 1) {                                  // the sea shows only cloud, as a thin stipple
+        if (cv <= 0 || RND[i] > cv * 0.14) continue;
+        lbuf[PX[i]] = LUT[(1 * 17 + Math.round(3 + 10 * day)) * 9 + 5];
+        continue;
+      }
+      const night = 1 - day;
+      const light = Math.round(16 * (0.16 + 0.84 * day) * (1 - 0.08 * cv));
+      let col = LUT[(k * 17 + (k === 5 ? Math.max(light, 11) : light)) * 9 + Math.round(8 * cv * day)];   // borders stay legible at night
+      if (night > 0.3) {
+        const on = night > 0.45 + RND[i] * 0.5;        // lights switch on one by one as dusk deepens
+        if (TOWN[i] && on) {
+          const f = 0.82 + 0.18 * Math.sin(t * (1.7 + RND[i] * 2) + RND[i] * 40);
+          col = TOWN[i] === 2 ? LAMP[4] : mix(LAMP[2], LAMP[4], Math.min(1, f * (night - 0.3) / 0.5 + 0.2));
+        }
+      }
+      if (k >= 4) col = mix(col, LAMP[4], 0.16 * (0.5 + 0.5 * Math.sin(t * 1.8 - c * 0.035 + r * 0.02)));   // worked countries shimmer softly, a slow wave across them
+      lbuf[PX[i]] = col;
+    }
+    if (overlay) overlay(t);
+    lctx.putImageData(limg, 0, 0);
+  };
   const paint = () => {
     const w = fig.clientWidth;
     if (!w) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.round(w * dpr), H = Math.round(W * MAP.rows / MAP.cols);
-    land.width = W; land.height = H;
-    const g = land.getContext('2d');
-    const cs = W / MAP.cols;
-    const size = Math.max(1, Math.round(cs * 0.7));
-    const off = Math.max(0, Math.floor((cs - size) / 2));
-    const cssCell = w / MAP.cols;
-    // top: a clean cut under the top bar. bottom: full strength down to the fade line above the cards, then every dot steps
-    // darker towards the page colour (5 hard steps, dithered between neighbours), no overlay, no thinning
-    const r0 = crop.top / cssCell, rs = (crop.fadeFrom || MAP.rows * cssCell) / cssCell, r1 = crop.fadeTo ? crop.fadeTo / cssCell : MAP.rows;   // dark by the time it reaches the cards
-    const show = new Uint8Array(MAP.rows), dark = new Float32Array(MAP.rows);
-    for (let r = 0; r < MAP.rows; r++) {
-      show[r] = r + 0.5 >= r0 ? 1 : 0;
-      dark[r] = r <= rs ? 0 : Math.min(1, smooth((r - rs) / Math.max(1, r1 - rs)) * 1.08);
-    }
-    const BG = hex('#0e0d0c'), STEPS = 5;
-    const shade = new Map();
-    const ink = (col, c, r) => {
-      const d = dark[r];
-      if (!d) return col;
-      const v = d * STEPS, i = Math.floor(v), lvl = Math.min(STEPS, (B8[(r & 7) * 8 + (c & 7)] + 0.5) / 64 < v - i ? i + 1 : i);
-      if (!lvl) return col;
-      const key = col * 8 + lvl;
-      let out = shade.get(key);
-      if (out === undefined) shade.set(key, out = mix(col, BG, lvl / STEPS));
-      return out;
-    };
-    let last = -1;
-    const dot = (col, c, r, x, y) => {
-      const t = ink(col, c, r);
-      if (t === BG) return;
-      if (t !== last) { g.fillStyle = css(t); last = t; }
-      g.fillRect(x, y, size, size);
-    };
-    // stippled like the portrait: every cell is a solid square pixel (no gaps), and tone comes from how many cells are lit.
-    // Land is a dark silhouette sprinkled with lit pixels; the density rises on coasts facing the light (north-west),
-    // in the countries worked with, and with the terrain; towards the cards every pixel steps darker to the page colour (5 hard steps, dithered between neighbours), no overlay
-    const px = (c, r) => { const x0 = Math.round(c * cs), y0 = Math.round(r * cs); g.fillRect(x0, y0, Math.round((c + 1) * cs) - x0, Math.round((r + 1) * cs) - y0); };
-    const batch = new Map();
-    const put = (col, c, r) => { let l = batch.get(col); if (!l) batch.set(col, l = []); l.push(c, r); };
-    const SIL = ['#151413', '#191816'].map(hex);                     // the land's unlit body (a step above the page)
-    const LIT = ['#34322f', '#45433f', '#5c5954', '#7a7670', '#9a968f'].map(hex);   // lit pixels in the countries worked with, the portrait's greys
-    const DIM = ['#211f1d', '#282624', '#302e2b', '#3b3935'].map(hex);              // lit pixels everywhere else: kept low so the routes read on top
-    const SPECK = hex('#1c1a18');
-    const EDGE = ['#8f8a82', '#c4bfb6'].map(hex);                                   // worked-country borders: shadow side, lit side
-    for (let r = 0; r < MAP.rows; r++) {
-      if (!show[r]) continue;
-      for (let c = 0; c < MAP.cols; c++) {
-        const i = r * MAP.cols + c;
-        if (!landMask[i]) { if (hash(c * 3 + 1, r * 5 + 2) < 0.012) put(ink(SPECK, c, r), c, r); continue; }   // the sea: a faint scatter
-        const lit = !isLand(c, r - 1) || !isLand(c - 1, r), shade = !isLand(c, r + 1) || !isLand(c + 1, r), wk = workedMask[i];
-        let dens = lit ? 0.9 : shade ? 0.16 : 0.2 + 0.32 * terrain(c, r);
-        if (wk) dens = Math.min(1, dens + 0.28);
-        if (wk) {                                                                    // the worked countries' outline: every edge cell lit, a step above the rest
-          const W = (cc, rr) => cc >= 0 && rr >= 0 && cc < MAP.cols && rr < MAP.rows && workedMask[rr * MAP.cols + cc];
-          if (!W(c, r - 1) || !W(c - 1, r)) { put(ink(EDGE[1], c, r), c, r); continue; }
-          if (!W(c, r + 1) || !W(c + 1, r)) { put(ink(EDGE[0], c, r), c, r); continue; }
-        }
-        const h = hash(c, r);
-        if (h < dens) {
-          const k = hash(c + 911, r + 37);
-          const t = lit ? 3 : k < 0.18 ? 2 : k < 0.6 ? 1 : 0;
-          put(ink(wk ? LIT[Math.min(4, t + 1)] : DIM[t], c, r), c, r);
-        } else put(ink(SIL[wk ? 1 : 0], c, r), c, r);
-      }
-    }
-    for (const [col, l] of batch) { if (col === BG) continue; g.fillStyle = css(col); for (let k = 0; k < l.length; k += 2) px(l[k], l[k + 1]); }
+    // one canvas pixel per CSS pixel, so every dot is 1 CSS px; on narrow screens the canvas uses device pixels instead,
+    // so each cell still holds a separate dot rather than the dots running together
+    const K = Math.max(1, Math.min(window.devicePixelRatio || 1, 1440 / w));
+    LW = Math.round(w * K); LH = Math.round(LW * gr / gc);
+    land.width = LW; land.height = LH;
+    lctx = land.getContext('2d');
+    limg = lctx.createImageData(LW, LH);
+    lbuf = new Uint32Array(limg.data.buffer);
+    PX = new Int32Array(N);
+    const cw = LW / gc, ch = LH / gr;
+    for (const i of LI) { const c = i % gc, r = i / gc | 0; PX[i] = Math.min(LH - 1, Math.floor((r + JY[i]) * ch)) * LW + Math.min(LW - 1, Math.floor((c + JX[i]) * cw)); }
+    drawLand(reduced ? 0 : performance.now() / 1000);
   };
 
   // ---- live layer: a pixelfx frame on the same quarter-degree grid as the land dots ----
@@ -1992,75 +2039,100 @@ const STAT_ICONS = (() => {
   // sparkles over the sea and land, a little life between the routes (seeded positions)
   const motes = Array.from({ length: 90 }, (_, i) => ({ x: hash(i, 7) * FW, y: 12 + hash(i, 11) * (FH - 24), p: 1.6 + hash(i, 13) * 2.6, o: hash(i, 17) * 9 }));
 
-  const render = (t) => {
-    clearFrame(frame);
-    const p = painterFor(frame);
-    // twinkles: light only, each on its own rhythm
-    for (const m of motes) {
-      const s = Math.sin((t + m.o) * (Math.PI * 2) / m.p);
-      if (s > 0.55) p.light(m.x, m.y, hex('#b9b4a9'), (s - 0.55) * 0.7);   // like --ash-300
-    }
-    // dotted routes, warm at Tehran and taking the destination's hue on the way
-    for (const rt of routes) {
-      const n = rt.pts.length;
-      rt.pts.forEach(([x, y], i) => {
-        if (i % 3 === 2) return;
-        const u = i / n;
-        p.dot(x, y, u < 0.5 ? mix(GOLD[3], rt.ramp[4], u * 1.2) : rt.ramp[u < 0.8 ? 4 : 5], 0.85);
-      });
-    }
-    // packets: a white-hot head in the city's colour with a cooling tail and glow; a ripple where it lands
-    if (!reduced) for (const rt of routes) {
-      const n = rt.pts.length, travel = n / rt.speed, cycle = travel + 1.6;
-      const tt = (t + rt.offset * cycle) % cycle;
-      if (tt < travel) {
-        const head = Math.floor(tt * rt.speed);
-        for (let j = 0; j < 18; j++) {
-          const i = head - j;
-          if (i < 0 || i >= n) continue;
-          const [x, y] = rt.pts[i];
-          p.dot(x, y, j < 2 ? rt.ramp[7] : at(rt.ramp, 0.92 - j * 0.045), j < 5 ? 1 : 1 - j * 0.05);
-        }
-        const [x, y] = rt.pts[Math.min(n - 1, head)];
-        p.rect(x - 1, y - 1, 2, 2, rt.ramp[7]);          // a 2×2 head reads at this size; the light alone, no glow
-      } else {
-        const a = (tt - travel) / 1.6, [x, y] = P(rt.k);
-        p.ring(x, y, 7 + a * 16, 1, rt.ramp[5], (1 - a) * 0.9);
-        p.glowRing(x, y, 7 + a * 16, 3, rt.ramp[5], (1 - a) * 0.3);
+  // routes, packets and markers in the land's own language: single 1 px dots on about the same 2 px pitch.
+  // Routes are a quiet dotted line cut into the land; a packet is a small bright cross with a signal tail;
+  // each team is a stippled disc in a dotted ring, Tehran in the signal colour.
+  const ROUTE = hex('#9a958c'), STEP = 2.2;
+  let paths = [], pathKey = '';
+  const resample = () => {
+    const k = LW + ':' + routes.map((r) => r.pts.length).join(',');
+    if (k === pathKey) return;
+    pathKey = k;
+    const cw = LW / gc, ch = LH / gr;
+    paths = routes.map((rt) => {
+      const out = [];
+      let acc = STEP, [px, py] = [rt.pts[0][0] * cw, rt.pts[0][1] * ch];
+      for (const [ax, ay] of rt.pts) {
+        const x = ax * cw, y = ay * ch, d = Math.hypot(x - px, y - py);
+        acc += d; px = x; py = y;
+        if (acc >= STEP) { out.push([Math.round(x), Math.round(y)]); acc = 0; }
       }
-    }
-    // markers: a pixel diamond for each team, Tehran a bigger clipped square with a turning dotted ring
-    for (const k in cities) {
-      const c = cities[k], [x, y] = P(k), r = c.ramp;
-      const beat = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.4 + x);
-      p.glow(x, y, c.home ? 20 : 14, r[5], 0.28 + beat * 0.2);
-      if (c.home) {
-        // a 9×9 bevelled block: lit top-left edge, dark bottom-right edge, bright core
-        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-          if (Math.abs(dx) + Math.abs(dy) > 6) continue;
-          const edge = Math.max(Math.abs(dx), Math.abs(dy)) === 4 || Math.abs(dx) + Math.abs(dy) === 6;
-          p.dot(x + dx, y + dy, edge ? (dx + dy < 0 ? r[6] : r[3]) : Math.max(Math.abs(dx), Math.abs(dy)) <= 1 ? r[7] : r[5]);
-        }
-        const spin = reduced ? 0 : t * 0.9;
-        for (let a = 0; a < 32; a++) {
-          const ang = spin + a * Math.PI / 16;
-          if (a % 4 === 3) continue;
-          p.dot(x + Math.cos(ang) * 10.5, y + Math.sin(ang) * 10.5, a % 4 === 0 ? r[6] : r[4]);
-        }
-      } else {
-        // a pixel diamond, stepping from a white-hot centre to a dark rim
-        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-          const m = Math.abs(dx) + Math.abs(dy);
-          if (m > 4) continue;
-          p.dot(x + dx, y + dy, r[[7, 7, 6, 5, 3][m]]);
-        }
-        // a slow halo ring that breathes in and out with the beat
-        p.ring(x, y, 8 + beat * 1.5, 1, r[4], 0.3 + beat * 0.45);
-      }
-    }
-    composite(frame, img.data, null);
-    ctx.putImageData(img, 0, 0);
+      return { k: rt.k, pts: out, offset: rt.offset };
+    });
   };
+  const WHITE = hex('#ffffff'), BGc2 = hex('#0e0d0c');
+  // brighten what is already there toward white; on bare ground light a dot on every other pixel, so a glow stays stippled
+  const lift = (x, y, k, onlyDots = false) => {
+    if (x < 0 || y < 0 || x >= LW || y >= LH || k <= 0.01) return;
+    const i = y * LW + x, v = lbuf[i];
+    if (v) lbuf[i] = mix(v, WHITE, k);
+    else if (!onlyDots && ((x + y) & 1) === 0) lbuf[i] = mix(BGc2, WHITE, k * 0.55);
+  };
+  // a four-point star: long arms that fade toward their tips, a solid core, short diagonal sparks
+  const star = (x, y, len, core) => {
+    for (let q = 1; q <= len; q++) { const col = mix(WHITE, SIGR[3], ((q - core) / (len - core + 1)) ** 1.4); put(x + q, y, col); put(x - q, y, col); put(x, y + q, col); put(x, y - q, col); }
+    for (let dy = -core; dy <= core; dy++) for (let dx = -core; dx <= core; dx++) if (Math.abs(dx) + Math.abs(dy) <= core + (core > 1 ? 1 : 1)) put(x + dx, y + dy, WHITE);
+    const dg = core + 1; put(x + dg, y + dg, SIGR[5]); put(x - dg, y + dg, SIGR[5]); put(x + dg, y - dg, SIGR[5]); put(x - dg, y - dg, SIGR[5]);
+  };
+  const put = (x, y, col) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < LW && y < LH) lbuf[y * LW + x] = col; };
+  const clearDisc = (cx, cy, rad) => {
+    for (let y = Math.floor(cy - rad); y <= cy + rad; y++) for (let x = Math.floor(cx - rad); x <= cx + rad; x++)
+      if (x >= 0 && y >= 0 && x < LW && y < LH && (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad) lbuf[y * LW + x] = 0;
+  };
+  const dotRing = (cx, cy, rad, col, phase = 0, gapEvery = 0) => {
+    const n = Math.max(8, Math.round(Math.PI * 2 * rad / 2.6));
+    for (let i = 0; i < n; i++) { if (gapEvery && i % gapEvery === gapEvery - 1) continue; const a = phase + i / n * Math.PI * 2; put(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, col); }
+  };
+  const SPEED = 70;                                   // CSS px per second
+  overlay = (t) => {
+    resample();
+    const SZ = Math.max(0.45, Math.min(1, LW / 1440));   // marks scale down with the map on small screens
+    const cw = LW / gc, ch = LH / gr;
+    const C = (k) => [Math.round(cities[k].c[0] * cw), Math.round(cities[k].c[1] * ch)];
+    // the routes themselves are not drawn: only the packets travel them
+    for (const k in cities) { const [x, y] = C(k); clearDisc(x, y, Math.max(4, (cities[k].home ? 13 : 8) * SZ)); }
+    // packets: several per route, evenly spaced along it; each lands with a wave through the dots around the city
+    const GAP = 1.6 * SPEED / STEP;                   // the pause after each landing, in path steps
+    for (const pa of paths) {
+      const n = pa.pts.length, L = n + GAP, count = 1;
+      const base = reduced ? 0.4 * L : t * SPEED / STEP + pa.offset * L;
+      for (let q = 0; q < count; q++) {
+        const pos = (base + q * L / count) % L;
+        if (pos < n) {
+          const head = Math.floor(pos);
+          for (let j = 1; j < 20; j++) { const i = head - j; if (i < 0 || i >= n) continue; put(pa.pts[i][0], pa.pts[i][1], at(SIGR.slice(2, 8), 1 - j / 20)); }
+          const [x, y] = pa.pts[head];
+          star(x, y, Math.max(3, Math.round(6 * SZ)), 1);
+        } else {
+          const a = (pos - n) / GAP, [x, y] = C(pa.k), rr = (16 + a * 56) * SZ, wd = Math.max(3, 7 * SZ), k = (1 - a) ** 1.1;
+          for (let yy = Math.floor(y - rr - wd); yy <= y + rr + wd; yy++) for (let xx = Math.floor(x - rr - wd); xx <= x + rr + wd; xx++) {
+            const e = Math.abs(Math.hypot(xx - x, yy - y) - rr);
+            if (e < wd) lift(xx, yy, k * (1 - e / wd), true);
+          }
+        }
+      }
+    }
+    // markers: a stippled disc (dots on a 2 px pitch, brightest at the centre) inside a dotted ring
+    for (const k in cities) {
+      const c = cities[k], [x, y] = C(k), r = c.home ? SIGR : NEUT, beat = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.4 + x);
+      const G = Math.round((c.home ? 32 : 20) * SZ);                     // the city glows: its surroundings light up, bare ground in stippled dots
+      for (let dy = -G; dy <= G; dy++) for (let dx = -G; dx <= G; dx++) { const d = Math.hypot(dx, dy); if (d <= G) lift(x + dx, y + dy, (1 - d / G) ** 1.6 * (0.75 + 0.25 * beat)); }
+      if (c.home) {                                   // the origin is a star too, larger, with its two turning rings
+        star(x, y, Math.round((14 + beat * 2) * SZ), SZ < 0.7 ? 1 : 2);
+        dotRing(x, y, 18 * SZ, r[7], reduced ? 0 : t * 0.9, 4); dotRing(x, y, 22 * SZ, r[6], reduced ? 0 : -t * 0.5, 3);
+        continue;
+      }
+      const R2 = SZ < 0.7 ? 2 : 3;
+      for (let j = -R2; j <= R2; j++) for (let i = -R2; i <= R2; i++) {
+        const d = Math.hypot(i, j);
+        if (d > R2 + 0.3) continue;
+        put(x + i * 2, y + j * 2, WHITE); if (d < R2 - 0.5) { put(x + i * 2 + 1, y + j * 2, r[6]); put(x + i * 2, y + j * 2 + 1, r[6]); }
+      }
+      if (c.home) { dotRing(x, y, 12, r[7], reduced ? 0 : t * 0.9, 4); dotRing(x, y, 16, r[6], reduced ? 0 : -t * 0.5, 3); }
+      else dotRing(x, y, (11 + beat * 1.5) * SZ, mix(r[6], r[7], beat));
+    }
+  };
+  const render = (t) => { if (t - lastLand > 0.05) { lastLand = t; drawLand(t); } };
 
   const fit = () => {
     const w = fig.clientWidth;
@@ -2080,6 +2152,9 @@ const STAT_ICONS = (() => {
     // arcs may bend up to just under the visible top edge (in half-degree art pixels)
     buildRoutes((top / w) * FW + 3);
     inner.style.transform = `translateY(${-top}px)`;
+    // pinned: the map holds its place under the top bar while the page scrolls over it
+    const fr = fig.getBoundingClientRect();
+    inner.style.top = Math.round(fr.top + scrollY) + 'px'; inner.style.left = Math.round(fr.left) + 'px'; inner.style.width = Math.round(fr.width) + 'px';
     // the map keeps going behind the cards: the figure runs to the raster's end and the cards ride up over it
     fig.style.height = Math.round(full - top) + 'px';
     const stats = document.querySelector('.about-stats');
@@ -2097,7 +2172,7 @@ const STAT_ICONS = (() => {
     raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!raf && onScreen && !reduced) raf = requestAnimationFrame(loop); };
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; kick(); }).observe(fig);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; kick(); }).observe(document.getElementById('view-about') || fig);   // pinned, so it shows as long as the About page does
   else { onScreen = true; kick(); }
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 80); });
