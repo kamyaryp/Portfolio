@@ -653,9 +653,9 @@ body { overflow-x: clip; }
 .stat__what, .stat__src { text-wrap: balance; }
 /* About cards are frosted glass, like the top bar: the pinned map shows through, softly blurred.
    The glass sits on each card as a whole (one backdrop layer per card), the stat dividers are outlines over the 1px gaps */
-#view-about .stats, #view-about .card-panel { background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#view-about .stats, #view-about .card-panel { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px) sepia(0.6); backdrop-filter: blur(12px) sepia(0.6); }   /* sepia keeps whatever shows through on the warm side */
 #view-about .stat { background: transparent; outline: 1px solid var(--line); }
-#view-about .card-bar, #view-about .vg-bar { background: color-mix(in srgb, var(--fg) 3%, transparent); }   /* the title bars stay a shade lighter without stacking a second fill */
+#view-about .card-bar, #view-about .vg-bar { background: color-mix(in srgb, var(--surface) 70%, transparent); }   /* title bars on the surface colour (#141311), as in the source */
 
 /* domains: packed bubbles drawn as pixel dots, labels in HTML on top */
 /* domains: a chip on a board. Board and package run full width; the package matches the content column */
@@ -740,6 +740,9 @@ body { overflow-x: clip; }
 .vg-row__co { font-family: var(--font-body); font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
 .vg-row__co span { white-space: nowrap; } /* wrap only at the divider */
 .vg-row svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vg-row.is-dots svg path { visibility: hidden; }   /* the svg keeps the track's size; a canvas of dots draws over it */
+.vg-track { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.vgraph__rows .vg-row { position: relative; }
 .vg-row__dur { font-family: var(--font-mono); font-size: 0.875rem; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vg-row__dur.is-project { font-family: var(--font-body); font-size: 0.8125rem; color: var(--muted); }
 .vg-off { fill: var(--ink-600); }
@@ -2310,8 +2313,8 @@ const STAT_ICONS = (() => {
       og.drawImage(img, 0, 0);
       const src = og.getImageData(0, 0, off.width, off.height).data, sc = off.width / L.w;
       const bg = rgb(L.bg || '#1c1a18'), dark = bg[0] + bg[1] + bg[2] < 60;
-      const ground = dark ? [62, 59, 55] : bg;              // the ground's dots in the tile's own colour; a black ground reads as warm grey dots
-      const wash = (dark ? [26, 25, 23] : bg.map((v, j) => Math.round(v * 0.34 + [14, 13, 12][j] * 0.66)));   // a solid wash under the dots, so the tile reads filled
+      const ground = dark ? [74, 70, 64] : bg.map((v) => Math.round(v + (255 - v) * 0.12));   // the ground's dots, a touch lifted; a black ground reads as warm grey dots
+      const wash = (dark ? [24, 22, 20] : bg.map((v, j) => Math.round(v * 0.72 + [14, 13, 12][j] * 0.28)));   // a solid wash under the dots: the tile reads in its own colour
       const ox = Math.round((GX - L.w) / 2 + (L.dx || 0)), oy = Math.round((GX - L.h) / 2);
       const cv = document.createElement('canvas');
       cv.width = T; cv.height = T; cv.className = 'vg-row__dots';
@@ -2326,10 +2329,16 @@ const STAT_ICONS = (() => {
         const ex = Math.max(RC - (cx + 0.5), (cx + 0.5) - (GX - RC), 0), ey = Math.max(RC - (cy + 0.5), (cy + 0.5) - (GX - RC), 0);
         if (ex * ex + ey * ey > RC * RC) continue;          // the tile's rounded corners
         const ax = cx - ox, ay = cy - oy;
-        let col = ground;
+        let col = ground, mark = false;
         if (ax >= 0 && ay >= 0 && ax < L.w && ay < L.h) {
           const k = (Math.floor((ay + 0.5) * sc) * off.width + Math.floor((ax + 0.5) * sc)) * 4;
-          if (src[k + 3] > 128) col = [src[k], src[k + 1], src[k + 2]];
+          if (src[k + 3] > 128) { col = [src[k], src[k + 1], src[k + 2]]; mark = true; }
+        }
+        if (mark) {                                         // the mark: solid cells, a few left out for grain, so it reads at full contrast
+          if (lh(cx * 3 + 1, cy * 7 + 5) < 0.12) continue;
+          const x0 = Math.round(cx * U), y0 = Math.round(cy * U), x1 = Math.min(T, Math.round((cx + 1) * U)), y1 = Math.min(T, Math.round((cy + 1) * U));
+          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const q = (yy * T + xx) * 4; d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255; }
+          continue;
         }
         const px = Math.floor((cx + 0.25 + 0.5 * lh(cx * 7 + 3, cy * 13 + L.w)) * U), py = Math.floor((cy + 0.25 + 0.5 * lh(cx * 5 + 11, cy * 3 + L.h)) * U);
         if (px >= T || py >= T) continue;
@@ -2343,6 +2352,54 @@ const STAT_ICONS = (() => {
     img.src = L.src;
   };
   rowsEl.querySelectorAll('.vg-row').forEach((row, i) => { const el = row.querySelector('.vg-row__logo'); if (el && LOGOS[roles[i].co]) stipple(el, LOGOS[roles[i].co]); });
+  // the tracks in the map's language
+  const tracks = [...rowsEl.querySelectorAll('.vg-row')].map((row, i) => {
+    const x = roles[i], dated = !!x.s, a = dated ? idx(...parse(x.s)) : 0, b = dated ? idx(...parse(x.e)) : 0;
+    const cv = document.createElement('canvas');
+    cv.className = 'vg-track'; row.append(cv); row.classList.add('is-dots');
+    return { row, svg: row.querySelector('svg'), cv, qa: dated ? Math.floor(a / 3) : Infinity, qb: dated ? Math.floor(b / 3) : -1, live: dated && !x.e, n: i };
+  });
+  const ON = [236, 232, 225], YR = [138, 133, 124], OFF = [74, 70, 64], SIG = [255, 91, 31], SIG2 = [255, 138, 87], LIT = [246, 239, 228];
+  const drawTracks = (t) => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    for (const tr of tracks) {
+      const r = tr.svg.getBoundingClientRect(), rr = tr.row.getBoundingClientRect();
+      if (!r.width) continue;
+      const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr), cv = tr.cv;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      cv.style.left = (r.left - rr.left) + 'px'; cv.style.top = (r.top - rr.top) + 'px'; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+      const g = cv.getContext('2d'), id = g.createImageData(W, H), d = id.data;
+      const put = (px, py, c) => { if (px < 0 || py < 0 || px >= W || py >= H) return; const q = (py * W + px) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; };
+      const cw = W / N, P = 1.35 * dpr, DS = Math.max(1, Math.round(dpr)), shine = ((t * 0.35 + tr.n * 0.13) % 1.6) * N - N * 0.3;
+      for (let i = 0; i < N; i++) {
+        const cx = (i + 0.5) * cw, cy = H / 2;
+        if (i >= tr.qa && i <= tr.qb) {
+          const now = tr.live && i === N - 1, side = cw * 0.8, cells = Math.max(2, Math.round(side / P));
+          for (let v = 0; v < cells; v++) for (let u = 0; u < cells; u++) {
+            const jx = lh(i * 31 + u * 7 + tr.n * 101, v * 13 + 3), jy = lh(i * 17 + u * 3, v * 29 + tr.n * 7 + 1);
+            const px = Math.floor(cx - side / 2 + (u + 0.2 + 0.6 * jx) * side / cells), py = Math.floor(cy - side / 2 + (v + 0.2 + 0.6 * jy) * side / cells);
+            let c = ON;
+            if (now) c = (Math.floor(t * 1.9) % 2 === 0) ? SIG : (lh(u + v * 9, Math.floor(t * 8)) < 0.5 ? SIG2 : SIG);
+            else if (Math.abs(i - shine) < 1.2) c = LIT;                    // a slow shine runs along the worked quarters
+            else if (lh(i * 5 + u, v * 11 + Math.floor(t * 6) + tr.n) < 0.03) c = LIT;   // a few dots twinkle
+            for (let yy = 0; yy < DS; yy++) for (let xx = 0; xx < DS; xx++) put(px + xx, py + yy, c);   // a dot is 1 CSS px
+          }
+        } else {
+          const c = yearStart.has(i) ? YR : OFF, k = yearStart.has(i) ? 1 : 0;   // idle quarters: one dot, the year's first a touch larger
+          const z = (k + 1) * DS; for (let v = 0; v < z; v++) for (let u = 0; u < z; u++) put(Math.floor(cx) + u, Math.floor(cy) + v, c);
+        }
+      }
+      g.putImageData(id, 0, 0);
+    }
+  };
+  drawTracks(0);
+  addEventListener('resize', () => drawTracks(performance.now() / 1000));
+  addEventListener('viewchange', () => requestAnimationFrame(() => drawTracks(performance.now() / 1000)));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let on = false, raf = 0, last = 0;
+    const loop = (now) => { raf = 0; if (!on) return; if (now - last > 1000 / 12) { last = now; drawTracks(now / 1000); } raf = requestAnimationFrame(loop); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(rowsEl);
+  }
   if (axis) for (let y = START[0] + 1; y <= now.getFullYear(); y++) {
     const s = document.createElement('span');
     // each year label starts where that year's first square starts
