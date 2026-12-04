@@ -855,7 +855,8 @@ h1 i, h2 i, h3 i, .bio__lead strong, .cs-note strong { font-style: italic; font-
 /* top bar */
 .brand__name { font-family: var(--font-body); font-weight: 400; font-size: 1.25rem; letter-spacing: -0.01em; }
 .brand__role { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
-.nav a { font-family: var(--font-body); font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.nav a { font-family: var(--font-body); font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.nav a[aria-current="true"] { color: var(--fg); font-weight: 500; }   /* the active page reads like the current year on the timeline: cream and heavier, the rest stone */
 /* labels and kickers: mono, lowercase */
 .label, .work-head .label, .ed-file, .cs-back, .facts dt, .cs-figure figcaption, .cs-num, .compare thead th, .attr h4, .tags, .hud, .case-card__cta, #view-about .vg-head .label {
   font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
