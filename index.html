@@ -847,29 +847,51 @@ body { overflow-x: clip; }
 }
 
 
-/* ---------- Skills: a read-only node graph (after Blender's node editor), flowing top to bottom ---------- */
+/* ---------- Skills: a read-only node graph (after Blender's node editor), flowing top to bottom ----------
+   three tiers: the root (cream), branch heads (a solid header in the branch colour), sub-parents (a tinted header and a
+   count of what they feed) and leaves (no header, just the name on the node body) */
 .about-block.about-skills { padding-top: var(--gutter); }
 .sk-card { padding: 0; }
 .sk-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; }
 .sk-scroll::-webkit-scrollbar { display: none; }
 .sk-scroll.is-panning { cursor: grabbing; }
-.sk-graph { position: relative; margin: 0; min-width: 1120px; padding: var(--pad-card); user-select: none;
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 9%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }   /* the editor's dot grid */
+.sk-graph { position: relative; margin: 0; min-width: 1240px; padding: var(--pad-card); user-select: none;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 9%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
 .sk-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.sk-wire { fill: none; stroke: var(--c); stroke-width: 1.5; opacity: 0.55; transition: opacity 200ms ease; }
-.sk-wire.is-cross { stroke-dasharray: 2 4; opacity: 0.4; }
-.sk-node { position: absolute; display: grid; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: opacity 200ms ease, border-color 200ms ease; }
-.sk-node__head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 5px 5px 0 0; background: color-mix(in srgb, var(--c) 24%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.25; color: var(--fg); }
-.sk-node__head::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--c); }
-.sk-node.is-root .sk-node__head { font-size: 0.9375rem; }
-.sk-node__body { padding: 6px 10px 7px 24px; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.45; color: var(--muted); }
-.sk-node:not(:has(.sk-node__body)) .sk-node__head { border-bottom: 0; border-radius: 5px; }
+.sk-wire { fill: none; stroke: var(--c); stroke-width: 1.25; opacity: 0.5; transition: opacity 200ms ease; }
+.sk-wire.is-trunk { stroke-width: 2; opacity: 0.7; }
+.sk-wire.is-cross { stroke-dasharray: 2 4; opacity: 0.45; }
+.sk-node { position: absolute; display: grid; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: opacity 200ms ease, border-color 200ms ease, transform 200ms ease; }
+.sk-node__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 10px; font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.25; color: var(--fg); }
+.sk-node__n { flex: none; font-family: var(--font-mono); font-size: 0.6875rem; }
+.sk-node__body { padding: 0 10px 8px; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.45; color: var(--muted); }
+/* root */
+.sk-node.is-root { border-color: transparent; }
+.sk-node.is-root .sk-node__head { padding: 10px 14px; border-radius: 5px 5px 0 0; background: var(--fg); color: var(--bg); font-size: 1rem; font-weight: 500; }
+.sk-node.is-root .sk-node__body { padding: 8px 14px 10px; }
+/* branch heads */
+.sk-node.is-head { border-color: transparent; }
+.sk-node.is-head .sk-node__head { padding: 9px 12px; border-radius: 5px 5px 0 0; background: var(--c); color: #0e0d0c; font-size: 0.875rem; font-weight: 500; }
+.sk-node.is-head .sk-node__n { color: color-mix(in srgb, #0e0d0c 70%, transparent); }
+.sk-node.is-head:not(:has(.sk-node__body)) .sk-node__head { border-radius: 5px; }
+.sk-node.is-head .sk-node__body { padding-top: 7px; }
+/* sub-parents */
+.sk-node.is-mid { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+.sk-node.is-mid .sk-node__head { border-radius: 5px 5px 0 0; background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+.sk-node.is-mid .sk-node__n { color: var(--c); }
+.sk-node.is-mid:not(:has(.sk-node__body)) .sk-node__head { border-radius: 5px; }
+.sk-node.is-mid .sk-node__body { padding-top: 7px; }
+/* leaves */
+.sk-node.is-leaf { background: color-mix(in srgb, var(--surface) 70%, var(--bg)); box-shadow: none; }
+.sk-node.is-leaf .sk-node__head { color: var(--accent); font-size: 0.8125rem; padding: 6px 10px; }
+.sk-node.is-leaf .sk-node__body { padding: 0 10px 6px; }
 .sk-sock { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--bg); transform: translate(-50%, -50%); transition: box-shadow 160ms ease; }
 .sk-sock.is-hit { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 45%, transparent); }
-.sk-graph.is-focus .sk-node:not(.is-lit) { opacity: 0.28; }
-.sk-graph.is-focus .sk-wire:not(.is-lit) { opacity: 0.08; }
-.sk-graph.is-focus .sk-wire.is-lit { opacity: 0.95; }
-.sk-node.is-lit { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.sk-graph.is-focus .sk-node:not(.is-lit) { opacity: 0.25; }
+.sk-graph.is-focus .sk-wire:not(.is-lit) { opacity: 0.07; }
+.sk-graph.is-focus .sk-wire.is-lit { opacity: 1; }
+.sk-node.is-lit.is-leaf .sk-node__head { color: var(--fg); }
+.sk-node.is-lit:not(.is-root):not(.is-head) { border-color: var(--c); }
 .sk-pkt { fill: #f6efe4; }
 @media (prefers-reduced-motion: reduce) { .sk-node, .sk-wire { transition: none; } }
 
@@ -3264,7 +3286,8 @@ const STAT_ICONS = (() => {
 (() => {
   const el = document.getElementById('skills'), scroller = document.getElementById('skills-scroll');
   if (!el) return;
-  const C = { root: '#ECE8E1', str: '#FF5B1F', ux: '#0D93F2', ui: '#0FBD60', cro: '#F5B800', ai: '#9A39EF', ec: '#ED1B34', fin: '#2E46DE', ins: '#83C610', viz: '#E830E8', viz2: '#00B2D6' };
+  // one lightness and chroma for every branch (OKLCH 0.74 / 0.14), only the hue changes; strategy keeps the site's orange
+  const C = { root: '#ECE8E1', str: '#FF7A45', ux: '#54B3FD', ui: '#4DC588', cro: '#D6A12B', ai: '#B995F6', dom: '#00C3D5', viz: '#EC84B7' };
   // [id, label, colour, parents, note]
   const N = [
     ['pd', 'Product Design', 'root', [], '2 endorsements'],
@@ -3276,10 +3299,10 @@ const STAT_ICONS = (() => {
     ['heur', 'Heuristic Evaluation', 'str', ['disc']],
     ['jira', 'Jira', 'str', ['str']],
     ['mon', 'monday.com', 'str', ['str']],
-    ['ued', 'User Experience Design (UED)', 'ux', ['pd'], '3 endorsements'],
+    ['ued', 'User Experience Design', 'ux', ['pd'], '3 endorsements'],
     ['ia', 'Information Architecture', 'ux', ['ued'], '1 endorsement'],
     ['wf', 'Wireframing', 'ux', ['ued'], '1 endorsement'],
-    ['ixd', 'Interaction Design (IxD)', 'ux', ['ued']],
+    ['ixd', 'Interaction Design', 'ux', ['ued']],
     ['proto', 'Prototyping', 'ux', ['ixd'], '1 endorsement'],
     ['xd', 'Adobe XD', 'ux', ['proto'], 'passed assessment\n9 endorsements'],
     ['ut', 'Usability Testing', 'ux', ['ued']],
@@ -3287,7 +3310,7 @@ const STAT_ICONS = (() => {
     ['figma', 'Figma', 'ui', ['ui', 'proto'], '2 endorsements'],
     ['figjam', 'FigJam', 'ui', ['figma']],
     ['dash', 'Dashboard Design', 'ui', ['ui']],
-    ['mob', 'Mobile App Design (iOS & Android)', 'ui', ['ui', 'ixd']],
+    ['mob', 'Mobile App Design', 'ui', ['ui', 'ixd'], 'iOS & Android'],
     ['arab', 'Arabic Typography', 'ui', ['ui'], '1 endorsement'],
     ['css', 'CSS', 'ui', ['ui'], '3 endorsements'],
     ['cro', 'Conversion Optimization', 'cro', ['pd']],
@@ -3297,25 +3320,28 @@ const STAT_ICONS = (() => {
     ['pers', 'Personalization', 'cro', ['cro', 'gen']],
     ['gen', 'Generative AI', 'ai', ['pd']],
     ['prompt', 'Prompt Engineering', 'ai', ['gen']],
+    ['vibe', 'Vibe Coding', 'ai', ['prompt', 'css']],
+    ['vfe', 'Data-enriched Vibe-coded Front-ends', 'ai', ['vibe', 'ga']],
     ['rai', 'Responsible AI', 'ai', ['gen']],
-    ['ec', 'E-Commerce', 'ec', ['pd']],
-    ['qc', 'Q-commerce', 'ec', ['ec']],
-    ['fin', 'FinTech', 'fin', ['pd']],
-    ['chain', 'Blockchain', 'fin', ['fin']],
-    ['ins', 'Insurance', 'ins', ['pd']],
+    ['ec', 'E-Commerce', 'dom', ['pd']],
+    ['qc', 'Q-commerce', 'dom', ['ec']],
+    ['fin', 'FinTech', 'dom', ['pd']],
+    ['chain', 'Blockchain', 'dom', ['fin']],
+    ['ins', 'Insurance', 'dom', ['pd']],
     ['d3', '3D Illustration', 'viz', ['pd']],
     ['blender', 'Blender', 'viz', ['d3'], '2 endorsements'],
     ['sku', 'SketchUp', 'viz', ['d3'], 'passed assessment'],
-    ['d2', '2D Illustration', 'viz2', ['pd']],
-    ['ai2', 'Adobe Illustrator', 'viz2', ['d2'], 'passed assessment\n8 endorsements'],
-    ['ps', 'Adobe Photoshop', 'viz2', ['d2'], 'passed assessment\n6 endorsements']
+    ['d2', '2D Illustration', 'viz', ['pd']],
+    ['ai2', 'Adobe Illustrator', 'viz', ['d2'], 'passed assessment\n8 endorsements'],
+    ['ps', 'Adobe Photoshop', 'viz', ['d2'], 'passed assessment\n6 endorsements']
   ];
   // columns, top to bottom, each entry [id, depth] (depth indents the node under its parent)
   const COLS = [
     [['str', 0], ['disc', 1], ['cjm', 2], ['bp', 2], ['miro', 3], ['heur', 2], ['jira', 1], ['mon', 1]],
     [['ued', 0], ['ia', 1], ['wf', 1], ['ixd', 1], ['proto', 2], ['xd', 3], ['ut', 1]],
     [['ui', 0], ['figma', 1], ['figjam', 2], ['dash', 1], ['mob', 1], ['arab', 1], ['css', 1]],
-    [['cro', 0], ['ab', 1], ['ga', 1], ['clar', 1], ['pers', 1], ['gen', 0], ['prompt', 1], ['rai', 1]],
+    [['cro', 0], ['ab', 1], ['ga', 1], ['clar', 1], ['pers', 1]],
+    [['gen', 0], ['prompt', 1], ['vibe', 2], ['vfe', 3], ['rai', 1]],
     [['ec', 0], ['qc', 1], ['fin', 0], ['chain', 1], ['ins', 0]],
     [['d3', 0], ['blender', 1], ['sku', 1], ['d2', 0], ['ai2', 1], ['ps', 1]]
   ];
@@ -3324,12 +3350,17 @@ const STAT_ICONS = (() => {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'sk-wires'); svg.setAttribute('aria-hidden', 'true');
   el.append(svg);
+  const nk = new Map([...nodes.keys()].map((k) => [k, 0]));
+  for (const n of nodes.values()) for (const p of n.parents) nk.set(p, nk.get(p) + 1);
+  const heads = new Set(COLS.flatMap((c) => c.filter(([, d]) => d === 0).map(([k]) => k)));
   for (const n of nodes.values()) {
     const d = document.createElement('div');
-    d.className = 'sk-node' + (n.id === 'pd' ? ' is-root' : '');
+    const tier = n.id === 'pd' ? 'root' : heads.has(n.id) ? 'head' : nk.get(n.id) ? 'mid' : 'leaf';
+    d.className = 'sk-node is-' + tier;
     d.style.setProperty('--c', n.c);
     d.tabIndex = 0;
-    d.innerHTML = `<div class="sk-node__head">${n.label}</div>` + (n.note ? `<div class="sk-node__body">${n.note.replace('\n', '<br>')}</div>` : '');
+    const count = nk.get(n.id) ? `<span class="sk-node__n">${nk.get(n.id)}</span>` : '';
+    d.innerHTML = `<div class="sk-node__head"><span>${n.label}</span>${count}</div>` + (n.note ? `<div class="sk-node__body">${n.note.replace('\n', '<br>')}</div>` : '');
     n.inS = document.createElement('i'); n.inS.className = 'sk-sock';
     n.outS = document.createElement('i'); n.outS.className = 'sk-sock';
     el.append(d, n.inS, n.outS);
@@ -3342,14 +3373,14 @@ const STAT_ICONS = (() => {
   const pkts = [];
 
   const layout = () => {
-    const W = el.clientWidth, pad = parseFloat(getComputedStyle(el).paddingLeft) || 24, GAP = 24, IND = 14, VG = 24;
+    const W = el.clientWidth, pad = parseFloat(getComputedStyle(el).paddingLeft) || 24, GAP = 20, IND = 10, VG = 20;
     const colW = (W - pad * 2 - GAP * (COLS.length - 1)) / COLS.length;
     const root = nodes.get('pd');
     Object.assign(root.el.style, { width: Math.min(240, colW * 1.4) + 'px' });
     root.x = (W - root.el.offsetWidth) / 2; root.y = pad;
     root.el.style.left = root.x + 'px'; root.el.style.top = root.y + 'px';
     let bottom = 0;
-    const top0 = root.y + root.el.offsetHeight + 56;
+    const top0 = root.y + root.el.offsetHeight + 60;
     COLS.forEach((col, ci) => {
       let y = top0;
       const x0 = pad + ci * (colW + GAP);
@@ -3402,6 +3433,7 @@ const STAT_ICONS = (() => {
       }
       w.d = route(pts);
       const cross = ca !== cb && w.from !== 'pd';
+      w.path.classList.toggle('is-trunk', w.from === 'pd' || heads.has(w.from));
       w.path.setAttribute('d', w.d);
       w.path.classList.toggle('is-cross', cross);
       w.len = w.path.getTotalLength();
