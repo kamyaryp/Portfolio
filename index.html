@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kamyar Portfolio</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,501&display=swap">
 <meta name="description" content="Kamyar Yazdanpanah, senior product designer: 9+ years designing commerce, crypto and Web3 products used by millions.">
 <style>
 /* Hallmark · checked: 2026-11-18 · genre: atmospheric (inferred) · scope: #about
  * floor on #about: 0 FAIL but 44d (structural, printed) · fixed: 7a, 26b, 34, 48, 62, 63, 64, 67, 72, 75, F23 · structural: 44d, 58, 77 printed
  * built: the project · redesign: polish · v2.0.0
  * waive 26b: the page has no disabled controls · dismissed 67 on "GEMA × WISE 2025": the award's own name */
-@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Type, after aonnoysengupta.com: General Sans (300 display, 400 text and UI, 500 italic for emphasis) and Commit Mono for every label */
+@font-face { font-family: "Commit Mono"; src: url("fonts/CommitMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url("fonts/CommitMono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 html, body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
@@ -54,9 +58,9 @@ img { max-width: 100%; }
   --tip-bg: var(--ink-950);
 
   /* Type */
-  --font-display: "Geist", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Geist", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "General Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "General Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Commit Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --header-h: 88px;
 
@@ -598,7 +602,7 @@ body { overflow-x: clip; }
 #xmap-fx { display: none; }   /* routes, packets and markers now draw into the land canvas in the same 1 px dots */
 /* map labels: tiny cards from the card system, the city on a surface bar, the team below */
 .xmap__label { position: absolute; display: grid; white-space: nowrap; font-family: var(--font-body); color: var(--fg); pointer-events: none; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; transition: opacity 240ms ease; }
-.xmap__label b { display: flex; align-items: center; padding: 6px 8px; font-size: 0.8125rem; line-height: 1.3; font-weight: 600; background: var(--surface); border-bottom: 1px solid var(--line); }
+.xmap__label b { display: flex; align-items: center; padding: 6px 8px; font-size: 0.8125rem; line-height: 1.3; font-weight: 500; background: var(--surface); border-bottom: 1px solid var(--line); }
 .xmap__inner.is-scrolled .xmap__label { opacity: 0; }   /* labels fade out once the page starts to scroll over the pinned map */
 .xmap__label span { display: flex; padding: 6px 8px; font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: var(--muted); }
 .xmap__label--ur { transform: translate(16px, calc(-100% - 8px)); }
@@ -662,13 +666,13 @@ body { overflow-x: clip; }
 .chip { position: relative; width: var(--page-w, 100%); max-width: none; margin: 0 calc((100% - var(--page-w, 100%)) / 2); }
 .chip canvas { position: absolute; top: 0; left: 0; display: block; image-rendering: pixelated; }
 .die-label { position: absolute; display: grid; gap: 5px; align-content: start; pointer-events: none; }
-.die-name { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.12; color: var(--on-panel); text-wrap: balance; }
+.die-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; line-height: 1.12; color: var(--on-panel); text-wrap: balance; }
 .die-count { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--on-panel-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .die-label.is-code { gap: 2px; }
-.die-code { font-family: var(--font-body); font-weight: 600; font-size: 0.75rem; color: var(--on-panel); }
+.die-code { font-family: var(--font-body); font-weight: 500; font-size: 0.75rem; color: var(--on-panel); }
 .die-legend { position: absolute; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 24px; font-size: var(--fs-sm); }
 .die-legend div { display: flex; gap: 10px; align-items: baseline; }
-.die-legend dt { font-family: var(--font-body); font-weight: 600; font-size: var(--fs-xs); color: var(--fg); min-width: 3.5em; }
+.die-legend dt { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-xs); color: var(--fg); min-width: 3.5em; }
 .die-legend dd { margin: 0; color: var(--muted); }
 /* domains as a heat map: LED panels drawn by pixelfx, labels set large on top */
 .heat { position: relative; margin: 0; display: grid; gap: 24px; }
@@ -683,7 +687,7 @@ body { overflow-x: clip; }
 .heat-count em { font-style: normal; font-family: var(--font-body); font-weight: 500; font-size: max(0.75rem, 0.72em); padding: 0.15em 0.6em 0.2em; border: 1px solid var(--on-panel-line); }
 .heat-share { margin-top: 0.6em; font-family: var(--font-mono); color: var(--on-panel-3); white-space: nowrap; }
 .heat-label.is-code { gap: 2px; padding: 6px; }
-.heat-label.is-code .heat-name { font-family: var(--font-body); font-weight: 600; font-size: 0.8125rem; letter-spacing: 0; }
+.heat-label.is-code .heat-name { font-family: var(--font-body); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0; }
 .heat-label.is-code .heat-count { font-size: 0.75rem; }
 .heat-tip { position: absolute; z-index: 2; display: grid; gap: 4px; padding: 9px 12px 10px; background: var(--tip-bg); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--c, var(--fg)); pointer-events: none; transform: translateY(4px); transition: opacity 140ms ease, transform 140ms ease; white-space: nowrap; }
 .js .heat-tip { opacity: 0; }
@@ -700,7 +704,7 @@ body { overflow-x: clip; }
 .waffle-legend dd em { font-style: normal; margin-right: 12px; font-family: var(--font-body); font-size: 0.8125rem; color: var(--muted); }
 .heat-legend { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 24px; font-size: var(--fs-sm); }
 .heat-legend div { display: flex; gap: 10px; align-items: baseline; }
-.heat-legend dt { display: flex; align-items: center; gap: 8px; font-family: var(--font-body); font-weight: 600; font-size: var(--fs-xs); color: var(--fg); min-width: 4.5em; }
+.heat-legend dt { display: flex; align-items: center; gap: 8px; font-family: var(--font-body); font-weight: 500; font-size: var(--fs-xs); color: var(--fg); min-width: 4.5em; }
 .heat-legend dt i { width: 8px; height: 8px; }
 .heat-legend dd { margin: 0; color: var(--muted); }
 .waffle-legend dd { margin: 0; white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg); font-variant-numeric: tabular-nums; }
@@ -841,6 +845,53 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Typography, after aonnoysengupta.com ----------
+   sans  General Sans: display 300 with tight tracking, emphasis in italic 500, text and UI 400
+   mono  Commit Mono 400: every label, kicker, key and number line, lowercase, no tracking
+   colour: headings and active UI cream (--fg), reading text ash (--accent), labels stone (--muted) */
+body { font-size: 1rem; line-height: 1.5; }
+h1 i, h2 i, h3 i, .bio__lead strong, .cs-note strong { font-style: italic; font-weight: 500; }
+/* top bar */
+.brand__name { font-family: var(--font-body); font-weight: 400; font-size: 1.25rem; letter-spacing: -0.01em; }
+.brand__role { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.nav a { font-family: var(--font-body); font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--fg); }
+/* labels and kickers: mono, lowercase */
+.label, .work-head .label, .ed-file, .cs-back, .facts dt, .cs-figure figcaption, .cs-num, .compare thead th, .attr h4, .tags, .hud, .case-card__cta, #view-about .vg-head .label {
+  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.work-head .label, .ed-tab, .card-title, .ed-file { font-size: 0.875rem; }
+.ed-lines > li::before { font-size: 0.8125rem; color: var(--muted); }
+.facts.kv dt, .facts.kv dd, .facts dd { font-family: var(--font-mono); font-size: 0.8125rem; }
+.facts.kv dd, .facts dd { color: var(--fg); }
+/* display: section titles 56 / 60, page titles tighter */
+.work-head h2, .cs-end h2, #contact-title { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.5rem, 4.4vw, 3.5rem); line-height: 1.07; letter-spacing: -0.03em; color: var(--fg); }
+.cs-hero h1 { font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.cs-section__head h2, .award__text h3 { font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.125rem); line-height: 1.18; letter-spacing: -0.03em; }
+.persona__id h3, .vg-row__domain { font-weight: 400; letter-spacing: -0.015em; }
+.pillars h3, .attr h4.is-text, .blend h3, .steps h3 { font-size: 1.25rem; font-weight: 400; line-height: 1.3; letter-spacing: -0.015em; }
+/* the work card: the result line, the project, the description, a ghost button */
+.case-card .case-card__title { font-weight: 300; font-size: clamp(1.75rem, 2.4vw, 2.125rem); line-height: 1.18; letter-spacing: -0.03em; }
+.case-card__sum { font-size: clamp(1rem, 1.3vw, 1.1875rem); line-height: 1.47; font-weight: 400; color: var(--accent); }
+.case-card .case-card__cta { font-family: var(--font-body); font-size: 0.9375rem; font-weight: 400; color: var(--fg); text-transform: none; }
+.about-cta a { font-size: 1.0625rem; font-weight: 500; }
+/* reading text: ash, regular */
+.prose, .bio__text, .cs-kicker, .pillars p, .attr p, .blend p, .steps p, .steps ul, .attr ul, .persona__id ul, .quote blockquote, .award__text p, .cs-end__body p, .compare td, .cs-hero__sub, .contact__lead, .about-cta p {
+  font-weight: 400; color: var(--accent); }
+.prose, .bio__text, .cs-end__body p { font-size: 1.0625rem; line-height: 1.5; }
+.pillars p, .attr p, .blend p, .steps p, .steps ul, .attr ul, .quote blockquote { font-size: 0.9375rem; line-height: 1.6; }
+.cs-hero__sub, .contact__lead { font-size: 1.25rem; line-height: 1.5; }
+.prose strong, .bio__text strong, .attr p strong, .attr li strong, .blend p strong, .persona__id ul strong { color: var(--fg); font-weight: 400; }
+/* leads: display weight, dim, with the key words lit in italic */
+.bio__lead, .cs-note { font-weight: 300; letter-spacing: -0.03em; color: var(--faint); }
+.bio__lead strong, .cs-note strong { color: var(--fg); }
+/* numbers and small print */
+.stat__num { font-weight: 300; letter-spacing: -0.03em; }
+.stat__src { font-size: 0.9375rem; line-height: 1.4; color: var(--accent-2); }
+.vg-row__dur, .vgraph__axis, .vg-time { font-family: var(--font-mono); }
+.xmap__label b { font-family: var(--font-body); font-size: 0.9375rem; font-weight: 400; letter-spacing: -0.005em; }
+.xmap__label span { font-family: var(--font-body); font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+.heat-name { font-weight: 500; }
+.contact__email { font-weight: 300; letter-spacing: -0.03em; }
 </style>
 </head>
 <body>
@@ -1022,7 +1073,7 @@ const STAT_ICONS = (() => {
     <div class="view" id="view-home">
       <section id="work-section" aria-labelledby="work-title">
         <div class="work-head" data-reveal>
-          <h2 id="work-title">Selected work</h2>
+          <h2 id="work-title">Selected <i>work</i></h2>
           <span class="label">1 case study</span>
         </div>
 
@@ -1088,7 +1139,7 @@ const STAT_ICONS = (() => {
       <!-- 4 · Domains: a chip floor plan, one block per product domain, area = projects -->
       <section class="about-block about-domains" aria-label="Product domains">
         <div class="card-panel heat-card" data-reveal>
-          <div class="card-bar"><span class="card-title">Product domains</span><span class="ed-file">Share of products</span></div>
+          <div class="card-bar"><span class="card-title">Product domains</span></div>
           <div class="heat-card__body">
         <figure class="chip" id="bubbles" aria-label="Product domains as panels, each sized by its share of products: e-commerce and q-commerce 33.7%, crypto and Web3 32.7%, UI kits and assets, and landing pages 6.1% each, SaaS, CRM and cloud 5.1%, system design 4.1%, media and VOD 3.1%, insurtech and game UI 2% each, and 1% each for AI music tech, travel booking, GovTech, edtech and beauty booking."></figure>
           </div>
@@ -3047,8 +3098,6 @@ const STAT_ICONS = (() => {
           const end = w.flip ? w.pts[0] : w.pts[n - 1], o = w.owner;
           const node = nodes.find((q) => q.x === end[0] && q.y === end[1]);
           if (node) { node.hit = t; node.ramp = o.ramp; }
-          o.waves.push({ x: end[0], y: end[1], t0: t });                    // landing: a wave runs out through the panel's dots
-          if (o.waves.length > 3) o.waves.shift();
           o.traces.push(trace(o, end[0], end[1], t));
           if (o.traces.length > o.maxTraces) o.traces.shift();
         }
@@ -3089,18 +3138,6 @@ const STAT_ICONS = (() => {
             else if (h < 0.05) c = r[2];
           }
           p.put(x, y, c, 1);
-        }
-        // waves: a ring runs out from where a packet landed and lifts the panel's pixels toward warm white as it passes
-        b.waves = b.waves.filter((wv) => t - wv.t0 < 1.4);
-        for (const wv of b.waves) {
-          const age = (t - wv.t0) / 1.4, R0 = 3 + age * 70, WD = 3, k = (1 - age) ** 1.2 * 0.75;
-          const xa = Math.max(b.x, Math.floor(wv.x - R0 - WD)), xb = Math.min(b.x + b.w - 1, Math.ceil(wv.x + R0 + WD));
-          const ya = Math.max(b.y, Math.floor(wv.y - R0 - WD)), yb = Math.min(b.y + b.h - 1, Math.ceil(wv.y + R0 + WD));
-          for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
-            if (!inPanel(b, x, y) || (x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1)) continue;
-            const e = Math.abs(Math.hypot(x - wv.x, y - wv.y) - R0);
-            if (e < WD) p.put(x, y, F.mix(b.led, WARM, k * (1 - e / WD)));
-          }
         }
         // circuit traces, drawn as a continuous track over the LEDs: a bright head and a cooling tail, dithering away near the title
         const free = (x, y) => !(x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1) && inPanel(b, Math.floor(x), Math.floor(y));
