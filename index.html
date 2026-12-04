@@ -17,10 +17,10 @@
 @font-face { font-family: "Commit Mono"; src: url("fonts/CommitMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Commit Mono"; src: url("fonts/CommitMono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 html, body { margin: 0; }
-/* the whole frame scales up on wide screens, as on aonnoysengupta.com: above 1440px the root size follows the window
-   (1.11vw, held by 2.22vh, capped at 24px), so the content column, margins and type all grow together */
-html { font-size: 100%; }
-@media (min-width: 1441px) { html { font-size: max(100%, min(1.11111vw, 2.22222vh, 24px)); } }
+/* the frame widens on wide screens, as on aonnoysengupta.com: above 1440px its unit follows the window
+   (1.11vw, held by 2.22vh, capped at 24px), so the content column and margins grow; type keeps its size */
+:root { --u: 16px; }
+@media (min-width: 1441px) { :root { --u: max(16px, min(1.11111vw, 2.22222vh, 24px)); } }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 /* Layout: desktop-first canvas (1440 design width), 1280px content column on a 12-col grid, 24px gutters. Single matte dark theme. */
@@ -79,8 +79,8 @@ img { max-width: 100%; }
   --fs-4xl: 4.768rem;
 
   /* Layout */
-  --container: 81rem;          /* 1296px of content: the source's 90rem frame less its 4.5rem side margins */
-  --m: 4.5rem;                  /* the page's side margin, as on aonnoysengupta.com (1.375rem on phones) */
+  --container: calc(81 * var(--u));          /* 1296px of content: the source's 90rem frame less its 4.5rem side margins */
+  --m: calc(4.5 * var(--u));                  /* the page's side margin, as on aonnoysengupta.com (1.375rem on phones) */
   --cols: 12;
   --gutter: 24px;
   --radius: 10px;       /* cards, as on the source */
