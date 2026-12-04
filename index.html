@@ -75,7 +75,8 @@ img { max-width: 100%; }
   --fs-4xl: 4.768rem;
 
   /* Layout */
-  --container: 1280px;
+  --container: 81rem;          /* 1296px of content: the source's 90rem frame less its 4.5rem side margins */
+  --m: 4.5rem;                  /* the page's side margin, as on aonnoysengupta.com (1.375rem on phones) */
   --cols: 12;
   --gutter: 24px;
   --radius: 10px;       /* cards, as on the source */
@@ -98,8 +99,8 @@ body {
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(var(--m), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--m), env(safe-area-inset-right, 0px));
 }
 
 ::selection { background: var(--signal); color: var(--ink-900); }
@@ -138,9 +139,9 @@ body::before {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 40;
-  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin-inline: calc(-1 * max(var(--m), env(safe-area-inset-left, 0px))) calc(-1 * max(var(--m), env(safe-area-inset-right, 0px)));
+  padding-left: max(var(--m), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--m), env(safe-area-inset-right, 0px));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -200,7 +201,7 @@ html.is-intro .intro {
   inset: 0;
   z-index: 100;
   background: var(--bg);
-  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  padding: 24px max(var(--m), env(safe-area-inset-right, 0px)) 24px max(var(--m), env(safe-area-inset-left, 0px));
 }
 .intro__inner { display: grid; gap: 0; max-width: 100%; }
 /* the portrait's bottom edge stands directly on the progress line */
@@ -805,6 +806,7 @@ body { overflow-x: clip; }
 .contact__links a { color: var(--fg); text-decoration: none; }
 .contact__links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+@media (max-width: 900px) { :root { --m: 1.375rem; } }
 @media (max-width: 640px) {
   /* narrow screens: the menu wraps to a second row on the right, the portrait stays on the first */
   .site-header nav { margin-left: auto; }
@@ -855,7 +857,7 @@ body { overflow-x: clip; }
 .sk-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; }
 .sk-scroll::-webkit-scrollbar { display: none; }
 .sk-scroll.is-panning { cursor: grabbing; }
-.sk-graph { position: relative; margin: 0; min-width: 1240px; padding: var(--pad-card); user-select: none;
+.sk-graph { position: relative; margin: 0; min-width: 1180px; padding: 20px; user-select: none;
   background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 9%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
 .sk-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sk-wire { fill: none; stroke: var(--c); stroke-width: 1.25; opacity: 0.5; transition: opacity 200ms ease; }
@@ -3373,7 +3375,7 @@ const STAT_ICONS = (() => {
   const pkts = [];
 
   const layout = () => {
-    const W = el.clientWidth, pad = parseFloat(getComputedStyle(el).paddingLeft) || 24, GAP = 20, IND = 10, VG = 20;
+    const W = el.clientWidth, pad = parseFloat(getComputedStyle(el).paddingLeft) || 20, GAP = 16, IND = 8, VG = 18;
     const colW = (W - pad * 2 - GAP * (COLS.length - 1)) / COLS.length;
     const root = nodes.get('pd');
     Object.assign(root.el.style, { width: Math.min(240, colW * 1.4) + 'px' });
