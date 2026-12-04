@@ -846,6 +846,33 @@ body { overflow-x: clip; }
   * { transition: none !important; animation: none !important; }
 }
 
+
+/* ---------- Skills: a read-only node graph (after Blender's node editor), flowing top to bottom ---------- */
+.about-block.about-skills { padding-top: var(--gutter); }
+.sk-card { padding: 0; }
+.sk-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; }
+.sk-scroll::-webkit-scrollbar { display: none; }
+.sk-scroll.is-panning { cursor: grabbing; }
+.sk-graph { position: relative; margin: 0; min-width: 1120px; padding: var(--pad-card); user-select: none;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 9%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }   /* the editor's dot grid */
+.sk-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sk-wire { fill: none; stroke: var(--c); stroke-width: 1.5; opacity: 0.55; transition: opacity 200ms ease; }
+.sk-wire.is-cross { stroke-dasharray: 2 4; opacity: 0.4; }
+.sk-node { position: absolute; display: grid; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: opacity 200ms ease, border-color 200ms ease; }
+.sk-node__head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 5px 5px 0 0; background: color-mix(in srgb, var(--c) 24%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.25; color: var(--fg); }
+.sk-node__head::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--c); }
+.sk-node.is-root .sk-node__head { font-size: 0.9375rem; }
+.sk-node__body { padding: 6px 10px 7px 24px; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.45; color: var(--muted); }
+.sk-node:not(:has(.sk-node__body)) .sk-node__head { border-bottom: 0; border-radius: 5px; }
+.sk-sock { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--bg); transform: translate(-50%, -50%); transition: box-shadow 160ms ease; }
+.sk-sock.is-hit { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 45%, transparent); }
+.sk-graph.is-focus .sk-node:not(.is-lit) { opacity: 0.28; }
+.sk-graph.is-focus .sk-wire:not(.is-lit) { opacity: 0.08; }
+.sk-graph.is-focus .sk-wire.is-lit { opacity: 0.95; }
+.sk-node.is-lit { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.sk-pkt { fill: #f6efe4; }
+@media (prefers-reduced-motion: reduce) { .sk-node, .sk-wire { transition: none; } }
+
 /* ---------- Typography, after aonnoysengupta.com ----------
    sans  General Sans: display 300 with tight tracking, emphasis in italic 500, text and UI 400
    mono  Commit Mono 400: every label, kicker, key and number line, lowercase, no tracking
@@ -1147,7 +1174,17 @@ const STAT_ICONS = (() => {
         </div>
       </section>
 
-      <!-- 5 · Bio -->
+      <!-- 5 · Skills: a read-only node graph, parents above children, wires running down -->
+      <section class="about-block about-skills" aria-label="Skills">
+        <div class="card-panel sk-card" data-reveal>
+          <div class="card-bar"><span class="card-title">Skills</span></div>
+          <div class="sk-scroll" id="skills-scroll">
+            <figure class="sk-graph" id="skills" aria-label="Skills as a node graph, from Product Design down to methods and tools."></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · Bio -->
       <section class="about-bio about-block" aria-label="About">
         <div class="bio" data-reveal>
           <p class="bio__lead">I’m Kamyar, an award-winning <strong>senior product designer</strong> with <strong>9+ years</strong> of building and scaling digital products for <strong>millions of users</strong>.</p>
@@ -3219,6 +3256,224 @@ const STAT_ICONS = (() => {
     addEventListener('viewchange', (e) => { if (e.detail.id === 'about') requestAnimationFrame(() => { draw(); kick(); }); });
     (document.fonts?.ready || Promise.resolve()).then(draw);
   }
+})();
+</script>
+<script>
+/* Skills, from LinkedIn, as a read-only node graph: Product Design at the top, each skill wired down to the skills it branches into.
+   A skill can have more than one parent (dashed cross wires). Hover or focus a node to light its line; signals run down the wires. */
+(() => {
+  const el = document.getElementById('skills'), scroller = document.getElementById('skills-scroll');
+  if (!el) return;
+  const C = { root: '#ECE8E1', str: '#FF5B1F', ux: '#0D93F2', ui: '#0FBD60', cro: '#F5B800', ai: '#9A39EF', ec: '#ED1B34', fin: '#2E46DE', ins: '#83C610', viz: '#E830E8', viz2: '#00B2D6' };
+  // [id, label, colour, parents, note]
+  const N = [
+    ['pd', 'Product Design', 'root', [], '2 endorsements'],
+    ['str', 'Strategy', 'str', ['pd']],
+    ['disc', 'Product Discovery', 'str', ['str']],
+    ['cjm', 'Customer Journey Mapping', 'str', ['disc', 'ued']],
+    ['bp', 'Blueprinting', 'str', ['disc']],
+    ['miro', 'Miro', 'str', ['bp', 'cjm']],
+    ['heur', 'Heuristic Evaluation', 'str', ['disc']],
+    ['jira', 'Jira', 'str', ['str']],
+    ['mon', 'monday.com', 'str', ['str']],
+    ['ued', 'User Experience Design (UED)', 'ux', ['pd'], '3 endorsements'],
+    ['ia', 'Information Architecture', 'ux', ['ued'], '1 endorsement'],
+    ['wf', 'Wireframing', 'ux', ['ued'], '1 endorsement'],
+    ['ixd', 'Interaction Design (IxD)', 'ux', ['ued']],
+    ['proto', 'Prototyping', 'ux', ['ixd'], '1 endorsement'],
+    ['xd', 'Adobe XD', 'ux', ['proto'], 'passed assessment\n9 endorsements'],
+    ['ut', 'Usability Testing', 'ux', ['ued']],
+    ['ui', 'User Interface Design', 'ui', ['pd'], '3 endorsements'],
+    ['figma', 'Figma', 'ui', ['ui', 'proto'], '2 endorsements'],
+    ['figjam', 'FigJam', 'ui', ['figma']],
+    ['dash', 'Dashboard Design', 'ui', ['ui']],
+    ['mob', 'Mobile App Design (iOS & Android)', 'ui', ['ui', 'ixd']],
+    ['arab', 'Arabic Typography', 'ui', ['ui'], '1 endorsement'],
+    ['css', 'CSS', 'ui', ['ui'], '3 endorsements'],
+    ['cro', 'Conversion Optimization', 'cro', ['pd']],
+    ['ab', 'A/B Testing', 'cro', ['cro', 'ut']],
+    ['ga', 'Google Analytics', 'cro', ['cro'], '1 endorsement'],
+    ['clar', 'Microsoft Clarity', 'cro', ['cro']],
+    ['pers', 'Personalization', 'cro', ['cro', 'gen']],
+    ['gen', 'Generative AI', 'ai', ['pd']],
+    ['prompt', 'Prompt Engineering', 'ai', ['gen']],
+    ['rai', 'Responsible AI', 'ai', ['gen']],
+    ['ec', 'E-Commerce', 'ec', ['pd']],
+    ['qc', 'Q-commerce', 'ec', ['ec']],
+    ['fin', 'FinTech', 'fin', ['pd']],
+    ['chain', 'Blockchain', 'fin', ['fin']],
+    ['ins', 'Insurance', 'ins', ['pd']],
+    ['d3', '3D Illustration', 'viz', ['pd']],
+    ['blender', 'Blender', 'viz', ['d3'], '2 endorsements'],
+    ['sku', 'SketchUp', 'viz', ['d3'], 'passed assessment'],
+    ['d2', '2D Illustration', 'viz2', ['pd']],
+    ['ai2', 'Adobe Illustrator', 'viz2', ['d2'], 'passed assessment\n8 endorsements'],
+    ['ps', 'Adobe Photoshop', 'viz2', ['d2'], 'passed assessment\n6 endorsements']
+  ];
+  // columns, top to bottom, each entry [id, depth] (depth indents the node under its parent)
+  const COLS = [
+    [['str', 0], ['disc', 1], ['cjm', 2], ['bp', 2], ['miro', 3], ['heur', 2], ['jira', 1], ['mon', 1]],
+    [['ued', 0], ['ia', 1], ['wf', 1], ['ixd', 1], ['proto', 2], ['xd', 3], ['ut', 1]],
+    [['ui', 0], ['figma', 1], ['figjam', 2], ['dash', 1], ['mob', 1], ['arab', 1], ['css', 1]],
+    [['cro', 0], ['ab', 1], ['ga', 1], ['clar', 1], ['pers', 1], ['gen', 0], ['prompt', 1], ['rai', 1]],
+    [['ec', 0], ['qc', 1], ['fin', 0], ['chain', 1], ['ins', 0]],
+    [['d3', 0], ['blender', 1], ['sku', 1], ['d2', 0], ['ai2', 1], ['ps', 1]]
+  ];
+  const nodes = new Map(N.map(([id, label, c, parents, note]) => [id, { id, label, c: C[c], parents, note }]));
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'sk-wires'); svg.setAttribute('aria-hidden', 'true');
+  el.append(svg);
+  for (const n of nodes.values()) {
+    const d = document.createElement('div');
+    d.className = 'sk-node' + (n.id === 'pd' ? ' is-root' : '');
+    d.style.setProperty('--c', n.c);
+    d.tabIndex = 0;
+    d.innerHTML = `<div class="sk-node__head">${n.label}</div>` + (n.note ? `<div class="sk-node__body">${n.note.replace('\n', '<br>')}</div>` : '');
+    n.inS = document.createElement('i'); n.inS.className = 'sk-sock';
+    n.outS = document.createElement('i'); n.outS.className = 'sk-sock';
+    el.append(d, n.inS, n.outS);
+    n.el = d;
+  }
+  const kids = new Map([...nodes.keys()].map((k) => [k, []]));
+  const wires = [];
+  for (const n of nodes.values()) for (const p of n.parents) { kids.get(p).push(n.id); wires.push({ from: p, to: n.id }); }
+  for (const w of wires) { w.path = document.createElementNS(NS, 'path'); w.path.setAttribute('class', 'sk-wire'); w.path.style.setProperty('--c', nodes.get(w.from).c); svg.append(w.path); }
+  const pkts = [];
+
+  const layout = () => {
+    const W = el.clientWidth, pad = parseFloat(getComputedStyle(el).paddingLeft) || 24, GAP = 24, IND = 14, VG = 24;
+    const colW = (W - pad * 2 - GAP * (COLS.length - 1)) / COLS.length;
+    const root = nodes.get('pd');
+    Object.assign(root.el.style, { width: Math.min(240, colW * 1.4) + 'px' });
+    root.x = (W - root.el.offsetWidth) / 2; root.y = pad;
+    root.el.style.left = root.x + 'px'; root.el.style.top = root.y + 'px';
+    let bottom = 0;
+    const top0 = root.y + root.el.offsetHeight + 56;
+    COLS.forEach((col, ci) => {
+      let y = top0;
+      const x0 = pad + ci * (colW + GAP);
+      for (const [id, depth] of col) {
+        const n = nodes.get(id);
+        n.x = x0 + depth * IND; n.w = colW - depth * IND;
+        n.el.style.width = n.w + 'px'; n.el.style.left = n.x + 'px'; n.el.style.top = y + 'px';
+        n.y = y; y += n.el.offsetHeight + VG;
+      }
+      bottom = Math.max(bottom, y);
+    });
+    el.style.height = bottom + pad - VG + 'px';
+    for (const n of nodes.values()) {
+      const h = n.el.offsetHeight, w = n.el.offsetWidth;
+      n.inP = [n.x + Math.min(18, w / 2), n.y];                       // input on the top edge, output on the bottom edge
+      n.outP = [n.x + (n.id === 'pd' ? w / 2 : Math.min(18, w / 2)), n.y + h];
+      if (n.id === 'pd') n.inS.style.display = 'none';
+      n.inS.style.left = n.inP[0] + 'px'; n.inS.style.top = n.inP[1] + 'px';
+      n.outS.style.left = n.outP[0] + 'px'; n.outS.style.top = n.outP[1] + 'px';
+      n.inS.style.setProperty('--c', n.c); n.outS.style.setProperty('--c', n.c);
+      if (!kids.get(n.id).length) n.outS.style.display = 'none';
+    }
+    // wires run square, like traces: down from the output, along the gutters between columns, and in over the target's top edge,
+    // so they never cross a node. Corners are rounded.
+    const colOf = (id) => COLS.findIndex((c) => c.some(([k]) => k === id));
+    const xs = COLS.map((_, ci) => pad + ci * (colW + GAP));
+    const route = (pts) => {
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+        const r = Math.min(8, Math.hypot(x - px, y - py) / 2, Math.hypot(nx - x, ny - y) / 2);
+        const ax = x - Math.sign(x - px) * r, ay = y - Math.sign(y - py) * r, bx = x + Math.sign(nx - x) * r, by = y + Math.sign(ny - y) * r;
+        d += ` L${ax} ${ay} Q${x} ${y} ${bx} ${by}`;
+      }
+      const l = pts[pts.length - 1];
+      return d + ` L${l[0]} ${l[1]}`;
+    };
+    const BUS = top0 - 28;
+    for (const w of wires) {
+      const A = nodes.get(w.from), B = nodes.get(w.to), a = A.outP, b = B.inP, ca = colOf(w.from), cb = colOf(w.to), into = b[1] - VG / 2;
+      let pts;
+      if (w.from === 'pd') {                                           // from the root: down to a shared bus, then over to the column
+        const topOfCol = COLS[cb][0][0] === w.to;
+        pts = topOfCol ? [a, [a[0], BUS], [b[0], BUS], b] : [a, [a[0], BUS], [xs[cb] - GAP / 2, BUS], [xs[cb] - GAP / 2, into], [b[0], into], b];
+      } else if (ca === cb) {                                          // same column: down the parent's own line, then in
+        pts = Math.abs(a[0] - b[0]) < 1 ? [a, b] : [a, [a[0], into], [b[0], into], b];
+      } else {                                                         // another column: out into the gutter on that side, down, then in
+        const gx = cb > ca ? xs[ca] + colW + GAP / 2 : xs[ca] - GAP / 2, out = a[1] + VG / 2;
+        pts = [a, [a[0], out], [gx, out], [gx, into], [b[0], into], b];
+      }
+      w.d = route(pts);
+      const cross = ca !== cb && w.from !== 'pd';
+      w.path.setAttribute('d', w.d);
+      w.path.classList.toggle('is-cross', cross);
+      w.len = w.path.getTotalLength();
+    }
+  };
+
+  // hover or focus a node: light it, its ancestors and its descendants
+  const line = (id) => {
+    const on = new Set([id]);
+    const up = (k) => nodes.get(k).parents.forEach((p) => { if (!on.has(p)) { on.add(p); up(p); } });
+    const down = (k) => kids.get(k).forEach((c) => { if (!on.has(c)) { on.add(c); down(c); } });
+    up(id); down(id);
+    return on;
+  };
+  const focus = (id) => {
+    const on = id ? line(id) : null;
+    el.classList.toggle('is-focus', !!on);
+    for (const n of nodes.values()) n.el.classList.toggle('is-lit', !!on && on.has(n.id));
+    for (const w of wires) w.path.classList.toggle('is-lit', !!on && on.has(w.from) && on.has(w.to));
+  };
+  for (const n of nodes.values()) {
+    n.el.addEventListener('pointerenter', () => focus(n.id));
+    n.el.addEventListener('pointerleave', () => focus(null));
+    n.el.addEventListener('focus', () => focus(n.id));
+    n.el.addEventListener('blur', () => focus(null));
+  }
+
+  // drag to pan when the graph is wider than its card (phones)
+  let pan = null;
+  scroller.addEventListener('pointerdown', (e) => { if (scroller.scrollWidth <= scroller.clientWidth || e.pointerType === 'touch') return; pan = { x: e.clientX, s: scroller.scrollLeft }; scroller.classList.add('is-panning'); });
+  addEventListener('pointermove', (e) => { if (pan) scroller.scrollLeft = pan.s - (e.clientX - pan.x); });
+  addEventListener('pointerup', () => { pan = null; scroller.classList.remove('is-panning'); });
+
+  // signals: a small four-point star runs down a wire every so often; its target socket flashes when it lands
+  const STAR = 'M0 -4.5 L0.9 -0.9 L4.5 0 L0.9 0.9 L0 4.5 L-0.9 0.9 L-4.5 0 L-0.9 -0.9 Z';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let next = 0, on = false, raf = 0;
+  const tick = (now) => {
+    raf = 0;
+    if (!on) return;
+    const t = now / 1000;
+    if (t > next && pkts.length < 5) {
+      const w = wires[Math.floor(Math.random() * wires.length)];
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', STAR); p.setAttribute('class', 'sk-pkt'); svg.append(p);
+      pkts.push({ w, p, t0: t, dur: Math.max(0.6, w.len / 160) });
+      next = t + 0.35 + Math.random() * 0.5;
+    }
+    for (let i = pkts.length - 1; i >= 0; i--) {
+      const k = pkts[i], u = (t - k.t0) / k.dur;
+      if (u >= 1) {
+        k.p.remove(); pkts.splice(i, 1);
+        const s = nodes.get(k.w.to).inS; s.classList.add('is-hit'); setTimeout(() => s.classList.remove('is-hit'), 260);
+        continue;
+      }
+      const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2, q = k.w.path.getPointAtLength(e * k.w.len);
+      k.p.setAttribute('transform', `translate(${q.x} ${q.y})`);
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const run = () => { if (!raf && on && !reduced) raf = requestAnimationFrame(tick); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; run(); }).observe(el);
+
+  let first = true;
+  const go = () => {
+    if (!el.clientWidth) return;
+    layout();
+    if (first && scroller.scrollWidth > scroller.clientWidth) { const r = nodes.get('pd'); scroller.scrollLeft = r.x + r.el.offsetWidth / 2 - scroller.clientWidth / 2; first = false; }   // on a phone, open on Product Design
+  };
+  addEventListener('resize', go);
+  addEventListener('viewchange', () => requestAnimationFrame(go));
+  (document.fonts?.ready || Promise.resolve()).then(go);
+  go();
 })();
 </script>
 </body>
