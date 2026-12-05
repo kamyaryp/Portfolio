@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,501&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&display=swap">
 <meta name="description" content="Kamyar Yazdanpanah, senior product designer: 9+ years designing commerce, crypto and Web3 products used by millions.">
 <style>
 /* Hallmark · checked: 2026-11-18 · genre: atmospheric (inferred) · scope: #about
@@ -915,6 +917,52 @@ body { overflow-x: clip; }
 .sk-pkt { fill: #f6efe4; }
 @media (prefers-reduced-motion: reduce) { .sk-node, .sk-wire { transition: none; } }
 
+
+/* ---------- Certifications: certificates on paper in a loose stack (after aonnoysengupta.com's notes) ---------- */
+.about-certs { padding-top: 120px; }
+.certs { display: grid; grid-template: "text stack" auto "ctl stack" 1fr / minmax(0, 26.25rem) minmax(0, 40rem); column-gap: 4.25rem; justify-content: space-between; align-items: start; }
+.certs__text { grid-area: text; }
+.certs__k { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); margin-bottom: 14px; }
+.certs h2 { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.05; letter-spacing: -0.035em; color: var(--fg); }
+.certs h2 i { display: block; font-style: italic; font-weight: 500; }
+.certs__sub { margin: 28px 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--accent); max-width: 32ch; }
+.certs__ctl { grid-area: ctl; align-self: end; display: flex; align-items: center; gap: 20px; }
+.certs__btn { width: 56px; height: 56px; display: grid; place-items: center; padding: 0; border: 1px solid var(--fg); border-radius: 50%; background: transparent; color: var(--fg); cursor: pointer; transition: background-color 160ms ease, color 160ms ease, transform 160ms ease; }
+.certs__btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.certs__btn:hover { background: var(--fg); color: var(--bg); }
+.certs__btn:active { transform: scale(0.96); }
+.certs__btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; transition: none; }
+.certs__hint { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); white-space: nowrap; }
+.certs__stack { grid-area: stack; position: relative; height: 30rem; margin: 24px 0; touch-action: pan-y; }
+.cert { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; padding: 44px 44px 40px; background: #ece8e1; color: #141311; border-radius: 6px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(0, 0, 0, 0.2); transform-origin: 50% 60%;
+  transition: transform 520ms cubic-bezier(.2, .8, .2, 1), opacity 320ms ease; user-select: none; }
+.cert.is-top { cursor: grab; }
+.cert.is-drag { cursor: grabbing; transition: none; }
+.cert__k { font-family: var(--font-mono); font-size: 0.875rem; color: #66615a; }
+.cert__title { margin: 28px 0 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(2.25rem, 3.4vw, 3rem); line-height: 1.08; letter-spacing: -0.03em; }
+.cert__title i { font-style: italic; font-weight: 500; }
+.cert__meta { margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.5; color: #4a4640; }
+.cert__foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.cert__foot > div:first-child { min-width: 0; }
+.cert__sig { font-family: "Mrs Saint Delafield", cursive; font-size: 3.5rem; line-height: 1.1; color: #141311; white-space: nowrap; }
+.cert__id { font-family: var(--font-mono); font-size: 0.8125rem; color: #66615a; }
+.cert__seal { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--signal); display: grid; place-items: center; position: relative; transform: rotate(-12deg); }
+.cert__seal::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px dashed rgba(20, 19, 17, 0.45); }
+.cert__seal span { font-family: var(--font-mono); font-size: 1.375rem; color: #141311; }
+@media (max-width: 1100px) { .certs { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); column-gap: 3rem; } .cert { padding: 2.75rem 2.75rem 2.5rem; } }
+@media (max-width: 900px) {
+  .about-certs { padding-top: 80px; }
+  .certs { grid-template: "text" "stack" "ctl" / minmax(0, 1fr); }
+  .certs__stack { height: 26rem; margin: 2.5rem 0.75rem 2.25rem; }
+  .cert { padding: 1.75rem 1.625rem 1.5rem; }
+  .cert__sig { font-size: 2.5rem; }
+  .cert__seal { width: 3.5rem; height: 3.5rem; }
+  .cert__seal::before { inset: 5px; }
+  .cert__seal span { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cert, .certs__btn { transition: none; } }
+
 /* ---------- Typography, after aonnoysengupta.com ----------
    sans  General Sans: display 300 with tight tracking, emphasis in italic 500, text and UI 400
    mono  Commit Mono 400: every label, kicker, key and number line, lowercase, no tracking
@@ -1226,7 +1274,97 @@ const STAT_ICONS = (() => {
         </div>
       </section>
 
-      <!-- 6 · Bio -->
+      <!-- 6 · Certifications: a stack of certificates on paper, the top one drags away -->
+      <section class="about-block about-certs" aria-labelledby="certs-title">
+        <div class="certs" data-reveal>
+          <div class="certs__text">
+            <div class="certs__k">// certifications</div>
+            <h2 id="certs-title">Certified <i>by Uxcel.</i></h2>
+            <p class="certs__sub">Eight certifications, from UX foundations to product design.</p>
+          </div>
+          <div class="certs__ctl">
+            <button class="certs__btn" type="button" data-dir="-1" aria-label="Previous certificate"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg></button>
+            <button class="certs__btn" type="button" data-dir="1" aria-label="Next certificate"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+            <span class="certs__hint">// drag the top one</span>
+          </div>
+          <div class="certs__stack" id="certs-stack">
+            <figure class="cert" tabindex="-1" aria-label="Product Designer, Uxcel, Sep 2024">
+              <figcaption class="cert__k">// cert 01 of 08</figcaption>
+              <p class="cert__title">Product <i>Designer.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Sep 2024.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential 1U4778IX93NO</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="UX Research, Uxcel, Jan 2024">
+              <figcaption class="cert__k">// cert 02 of 08</figcaption>
+              <p class="cert__title">UX <i>Research.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential PZV8ZW5V2NIW</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="Color Psychology, Uxcel, Jan 2024">
+              <figcaption class="cert__k">// cert 03 of 08</figcaption>
+              <p class="cert__title">Color <i>Psychology.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential SST7WYSPML7C</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="Design Terminology, Uxcel, Jan 2024">
+              <figcaption class="cert__k">// cert 04 of 08</figcaption>
+              <p class="cert__title">Design <i>Terminology.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential W7VUQALJ6Q2S</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="UI Components II, Uxcel, Jul 2023">
+              <figcaption class="cert__k">// cert 05 of 08</figcaption>
+              <p class="cert__title">UI Components <i>II.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Jul 2023.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential CP2FAXHRRHGG</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="UI Components I, Uxcel, Jul 2023">
+              <figcaption class="cert__k">// cert 06 of 08</figcaption>
+              <p class="cert__title">UI Components <i>I.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Jul 2023.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential OG3Q4406WGL3</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="Wireframing, Uxcel, Nov 2022">
+              <figcaption class="cert__k">// cert 07 of 08</figcaption>
+              <p class="cert__title"><i>Wireframing.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Nov 2022.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential U9CXEJ5JJ9L9</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+            <figure class="cert" tabindex="-1" aria-label="UX Design Foundations, Uxcel, Oct 2022">
+              <figcaption class="cert__k">// cert 08 of 08</figcaption>
+              <p class="cert__title">UX Design <i>Foundations.</i></p>
+              <p class="cert__meta">Issued by Uxcel, Oct 2022.</p>
+              <div class="cert__foot">
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential LQUROPPWTQQ0</div></div>
+                <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Bio -->
       <section class="about-bio about-block" aria-label="About">
         <div class="bio" data-reveal>
           <p class="bio__lead">I’m Kamyar, an award-winning <strong>senior product designer</strong> with <strong>9+ years</strong> of building and scaling digital products for <strong>millions of users</strong>.</p>
@@ -3549,6 +3687,73 @@ const STAT_ICONS = (() => {
   addEventListener('viewchange', () => requestAnimationFrame(go));
   (document.fonts?.ready || Promise.resolve()).then(go);
   go();
+})();
+</script>
+<script>
+/* Certifications: a loose stack of certificates. Drag the top one away (or use the arrows or the arrow keys)
+   and it slides off, then tucks in at the back; the previous one comes back from the side. */
+(() => {
+  const stack = document.getElementById('certs-stack');
+  if (!stack) return;
+  const cards = [...stack.querySelectorAll('.cert')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const POSE = [[0, 0, 0], [-3, -12, 6], [4, 18, 10], [-1.5, 8, 14], [2.5, -6, 18]];   // [rotate deg, x, y] for the top five; the rest hide behind
+  let order = cards.map((_, i) => i), busy = false;
+  const place = (instant) => {
+    order.forEach((ci, depth) => {
+      const c = cards[ci], [r, x, y] = POSE[Math.min(depth, POSE.length - 1)];
+      if (instant) c.style.transition = 'none';
+      c.style.zIndex = String(cards.length - depth);
+      c.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+      c.style.opacity = depth < POSE.length ? '1' : '0';
+      c.classList.toggle('is-top', depth === 0);
+      c.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
+      if (instant) { void c.offsetWidth; c.style.transition = ''; }
+    });
+  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+  const next = async (dir = 1, from = null) => {           // send the top card off to one side, then tuck it in at the back
+    if (busy) return; busy = true;
+    const c = cards[order[0]], w = stack.clientWidth, side = dir || 1;
+    c.style.transform = `translate(${side * w * 1.15}px, ${from ? from[1] * 2 : 40}px) rotate(${side * 14}deg)`;
+    await wait(360);
+    order.push(order.shift());
+    c.style.transition = 'none'; c.style.zIndex = '0'; void c.offsetWidth; c.style.transition = '';
+    place(); busy = false;
+  };
+  const prev = async () => {                                 // bring the back card round to the top from the left
+    if (busy) return; busy = true;
+    const ci = order.pop(); order.unshift(ci);
+    const c = cards[ci], w = stack.clientWidth;
+    c.style.transition = 'none'; c.style.zIndex = String(cards.length + 1); c.style.opacity = '1';
+    c.style.transform = `translate(${-w * 1.15}px, 40px) rotate(-14deg)`; void c.offsetWidth; c.style.transition = '';
+    place(); await wait(400); busy = false;
+  };
+  document.querySelectorAll('.certs__btn').forEach((b) => b.addEventListener('click', () => (b.dataset.dir === '1' ? next(1) : prev())));
+  stack.tabIndex = 0;
+  stack.setAttribute('role', 'group'); stack.setAttribute('aria-label', 'Certificates, use the arrow keys to flip through');
+  stack.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); next(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); } });
+  // drag the top card: it follows the pointer and tilts; let go past a third of its width and it flies off that way
+  let drag = null;
+  stack.addEventListener('pointerdown', (e) => {
+    const c = cards[order[0]];
+    if (busy || !c.contains(e.target)) return;
+    drag = { c, x: e.clientX, y: e.clientY, dx: 0, dy: 0, id: e.pointerId };
+    c.setPointerCapture(e.pointerId); c.classList.add('is-drag');
+  });
+  stack.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+    drag.c.style.transform = `translate(${drag.dx}px, ${drag.dy * 0.6}px) rotate(${drag.dx * 0.04}deg)`;
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { c, dx, dy } = drag; drag = null; c.classList.remove('is-drag');
+    if (Math.abs(dx) > stack.clientWidth / 3) next(Math.sign(dx), [dx, dy]); else place();
+  };
+  stack.addEventListener('pointerup', end);
+  stack.addEventListener('pointercancel', end);
+  place(true);
 })();
 </script>
 </body>
