@@ -2537,18 +2537,16 @@ const STAT_ICONS = (() => {
       for (let i = 0; i < N; i++) {
         const cx = (i + 0.5) * cw, cy = H / 2;
         if (i >= tr.qa && i <= tr.qb) {
-          // a box as tall as a chip (the whole track height) with the chips' 3px corners, filled with fine dots
-          const now = tr.live && i === N - 1, bw = cw * SQ, bh = H, cx0 = cx - bw / 2, nx = Math.max(2, Math.round(bw / P)), ny = Math.max(2, Math.round(bh / P)), RC = 3 * dpr;
-          for (let v = 0; v < ny; v++) for (let u = 0; u < nx; u++) {
-            const jx = lh(i * 31 + u * 7 + tr.n * 101, v * 13 + 3), jy = lh(i * 17 + u * 3, v * 29 + tr.n * 7 + 1);
-            const px = Math.floor(cx0 + (u + 0.2 + 0.6 * jx) * bw / nx), py = Math.floor((v + 0.2 + 0.6 * jy) * bh / ny);
-            const ex = Math.max(RC - (px - cx0), (px - cx0) - (bw - RC), 0), ey = Math.max(RC - py, py - (bh - RC), 0);
+          // a solid block as tall as a chip, like a terminal's block cursor: the chips' 3px corners, faint scanlines every 3px
+          const now = tr.live && i === N - 1, bw = cw * SQ, bh = H, x0 = Math.round(cx - bw / 2), x1 = Math.round(cx + bw / 2), RC = 3 * dpr, SL = 3 * dpr;
+          if (now && Math.floor(t / 0.53) % 2) continue;                   // the current quarter blinks like the cursor
+          let c = now ? SIG : ON;
+          if (!now && Math.abs(i - shine) < 1.2) c = LIT;                  // a slow shine runs along the worked quarters
+          const dim = c.map((v) => Math.round(v * 0.86));
+          for (let py = 0; py < bh; py++) for (let px = x0; px < x1; px++) {
+            const ex = Math.max(RC - (px - x0 + 0.5), (px - x0 + 0.5) - (x1 - x0 - RC), 0), ey = Math.max(RC - (py + 0.5), (py + 0.5) - (bh - RC), 0);
             if (ex * ex + ey * ey > RC * RC) continue;
-            let c = ON;
-            if (now) { if (Math.floor(t / 0.53) % 2) continue; c = lh(u * 3 + v, 9) < 0.3 ? SIG2 : SIG; }   // the current quarter: orange, blinking on and off like the cursor
-            else if (Math.abs(i - shine) < 1.2) c = LIT;                    // a slow shine runs along the worked quarters
-            else if (lh(i * 5 + u, v * 11 + Math.floor(t * 6) + tr.n) < 0.03) c = LIT;   // a few dots twinkle
-            for (let yy = 0; yy < DS; yy++) for (let xx = 0; xx < DS; xx++) put(px + xx, py + yy, c);   // a dot is 1 CSS px
+            put(px, py, (py % SL) < Math.max(1, Math.round(dpr)) ? dim : c);
           }
         } else {
           const c = yearStart.has(i) ? YR : OFF, k = yearStart.has(i) ? 1 : 0;   // idle quarters: one dot, the year's first a touch larger
