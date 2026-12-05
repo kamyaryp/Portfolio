@@ -739,6 +739,8 @@ body { overflow-x: clip; }
 .vg-row__logo.is-dots::before { display: none; }
 .vg-row__dots { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); image-rendering: pixelated; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
+.vg-row__domain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vg-row__loc { margin-left: 12px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }   /* where: on the name's line, as a quiet mono note (the same place names as the map) */
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
 .vg-tags { align-self: end; display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }   /* one line; a tag that runs out of room ends in an ellipsis */
 .tag { display: inline-block; height: 20px; padding: 1px 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; line-height: 18px; letter-spacing: 0; text-transform: lowercase; color: var(--muted); background: var(--surface); white-space: nowrap; }
@@ -2399,14 +2401,14 @@ const STAT_ICONS = (() => {
   const parse = (s) => s ? s.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
   // undated projects (s: undefined) show an empty track and "Project"
   const roles = [
-    { co: 'Digikala', role: 'Senior Product Designer', d: 'Q-commerce & e-commerce', s: '2024-03', e: null },
-    { co: 'UI8', role: 'Affiliate Product Designer', d: 'Design assets', s: '2020-09', e: null },
-    { co: 'Djoid', role: 'Product Designer', d: 'AI & music tech', s: '2023-04', e: '2024-06' },
-    { co: 'AbanTether', role: 'Senior Product Designer', d: 'Fintech & crypto', s: '2023-02', e: '2024-05' },
-    { co: 'Gala', role: 'Product Designer', d: 'Web3 & DeFi', s: '2022-02', e: '2023-02' },
-    { co: 'Trakdesk', role: 'Product Designer', d: 'SaaS & CRM', s: '2021-03', e: '2022-02' },
-    { co: 'Imen Aria', role: 'UI/UX Designer', d: 'SaaS, cloud & networks', s: '2020-01', e: '2022-02' },
-    { co: 'EasyBimeh', role: 'UI/UX Designer', d: 'Insurtech CRM', s: '2017-10', e: '2020-01' }
+    { co: 'Digikala', loc: 'tehran, on-site', role: 'Senior Product Designer', d: 'Q-commerce & e-commerce', s: '2024-03', e: null },
+    { co: 'UI8', loc: 'dubai, remote', role: 'Affiliate Product Designer', d: 'Design assets', s: '2020-09', e: null },
+    { co: 'Djoid', loc: 'berlin, remote', role: 'Product Designer', d: 'AI & music tech', s: '2023-04', e: '2024-06' },
+    { co: 'AbanTether', loc: 'tehran, on-site', role: 'Senior Product Designer', d: 'Fintech & crypto', s: '2023-02', e: '2024-05' },
+    { co: 'Gala', loc: 'los angeles, remote', role: 'Product Designer', d: 'Web3 & DeFi', s: '2022-02', e: '2023-02' },
+    { co: 'Trakdesk', loc: 'atlanta, remote', role: 'Product Designer', d: 'SaaS & CRM', s: '2021-03', e: '2022-02' },
+    { co: 'Imen Aria', loc: 'tehran, on-site', role: 'UI/UX Designer', d: 'SaaS, cloud & networks', s: '2020-01', e: '2022-02' },
+    { co: 'EasyBimeh', loc: 'tehran, on-site', role: 'UI/UX Designer', d: 'Insurtech CRM', s: '2017-10', e: '2020-01' }
   ];
   const dur = (m) => { const y = Math.floor(m / 12), r = m % 12; return (y ? y + 'y' : '') + (y && r ? ' ' : '') + (r ? r + 'm' : ''); };
   const SQ = 0.78; // a worked quarter's box, as a share of one quarter's width (the year labels start on a box's left edge)
@@ -2425,7 +2427,7 @@ const STAT_ICONS = (() => {
     }
     const row = document.createElement('div');
     row.className = 'vg-row';
-    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}</span><span class="vg-tags"><span class="tag is-role">${x.role}</span>${x.d ? `<span class="tag">${x.d}</span>` : ''}</span></span>`;
+    row.innerHTML = `<span class="vg-row__label">${LOGOS[x.co] ? `<i class="vg-row__logo" aria-hidden="true" style='--logo: url("${LOGOS[x.co].src}"); --lw: ${LOGOS[x.co].w}; --lh: ${LOGOS[x.co].h}${LOGOS[x.co].bg ? `; --tile: ${LOGOS[x.co].bg}` : ''}${LOGOS[x.co].dx ? `; --dx: ${LOGOS[x.co].dx}` : ''}'></i>` : ''}<span class="vg-row__domain">${x.co}${x.loc ? `<span class="vg-row__loc">${x.loc}</span>` : ''}</span><span class="vg-tags"><span class="tag is-role">${x.role}</span>${x.d ? `<span class="tag">${x.d}</span>` : ''}</span></span>`;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${N} 1`);
     svg.setAttribute('aria-hidden', 'true');
