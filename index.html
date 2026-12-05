@@ -748,11 +748,11 @@ body { overflow-x: clip; }
 .vg-row__domain { align-self: end; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.1; color: var(--fg); }
 .vg-row__co { font-family: var(--font-body); font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
 .vg-row__co span { white-space: nowrap; } /* wrap only at the divider */
-.vg-row svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vg-row svg { display: block; width: 100%; height: 20px; overflow: visible; align-self: end; }   /* the track sits on the chips' line, as tall as a chip */
 .vg-row.is-dots svg path { visibility: hidden; }   /* the svg keeps the track's size; a canvas of dots draws over it */
 .vg-track { position: absolute; pointer-events: none; image-rendering: pixelated; }
 .vgraph__rows .vg-row { position: relative; }
-.vg-row__dur { font-family: var(--font-mono); font-size: 0.875rem; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vg-row__dur { align-self: end; height: 20px; line-height: 20px; font-family: var(--font-mono); font-size: 0.875rem; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* on the chips' line too */
 .vg-row__dur.is-project { font-family: var(--font-body); font-size: 0.8125rem; color: var(--muted); }
 .vg-off { fill: var(--ink-600); }
 .vg-yr { fill: var(--taupe-400); opacity: 0.45; }
@@ -2409,7 +2409,7 @@ const STAT_ICONS = (() => {
     { co: 'EasyBimeh', role: 'UI/UX Designer', d: 'Insurtech CRM', s: '2017-10', e: '2020-01' }
   ];
   const dur = (m) => { const y = Math.floor(m / 12), r = m % 12; return (y ? y + 'y' : '') + (y && r ? ' ' : '') + (r ? r + 'm' : ''); };
-  const SQ = 0.66; // filled square, as a share of one quarter's width
+  const SQ = 0.78; // a worked quarter's box, as a share of one quarter's width (the year labels start on a box's left edge)
   const yearStart = new Set();
   for (let y = START[0] + 1; y <= now.getFullYear(); y++) yearStart.add(Math.floor(idx(y, 1) / 3));
   const sq = (i, s = 0.72) => `M${i + (1 - s) / 2} ${(1 - s) / 2}h${s}v${s}h${-s}z`;
@@ -2535,10 +2535,13 @@ const STAT_ICONS = (() => {
       for (let i = 0; i < N; i++) {
         const cx = (i + 0.5) * cw, cy = H / 2;
         if (i >= tr.qa && i <= tr.qb) {
-          const now = tr.live && i === N - 1, side = cw * 0.8, cells = Math.max(2, Math.round(side / P));
-          for (let v = 0; v < cells; v++) for (let u = 0; u < cells; u++) {
+          // a box as tall as a chip (the whole track height) with the chips' 3px corners, filled with fine dots
+          const now = tr.live && i === N - 1, bw = cw * SQ, bh = H, cx0 = cx - bw / 2, nx = Math.max(2, Math.round(bw / P)), ny = Math.max(2, Math.round(bh / P)), RC = 3 * dpr;
+          for (let v = 0; v < ny; v++) for (let u = 0; u < nx; u++) {
             const jx = lh(i * 31 + u * 7 + tr.n * 101, v * 13 + 3), jy = lh(i * 17 + u * 3, v * 29 + tr.n * 7 + 1);
-            const px = Math.floor(cx - side / 2 + (u + 0.2 + 0.6 * jx) * side / cells), py = Math.floor(cy - side / 2 + (v + 0.2 + 0.6 * jy) * side / cells);
+            const px = Math.floor(cx0 + (u + 0.2 + 0.6 * jx) * bw / nx), py = Math.floor((v + 0.2 + 0.6 * jy) * bh / ny);
+            const ex = Math.max(RC - (px - cx0), (px - cx0) - (bw - RC), 0), ey = Math.max(RC - py, py - (bh - RC), 0);
+            if (ex * ex + ey * ey > RC * RC) continue;
             let c = ON;
             if (now) { if (Math.floor(t / 0.53) % 2) continue; c = lh(u * 3 + v, 9) < 0.3 ? SIG2 : SIG; }   // the current quarter: orange, blinking on and off like the cursor
             else if (Math.abs(i - shine) < 1.2) c = LIT;                    // a slow shine runs along the worked quarters
