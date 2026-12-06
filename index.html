@@ -3602,7 +3602,7 @@ const STAT_ICONS = (() => {
       }
       bottom = Math.max(bottom, y);
     });
-    el.style.height = bottom + pad - VG + 'px';
+    el.style.height = bottom + pad - VG + 32 + 'px';   // room under the last nodes, and for the wires that loop below them
     for (const n of nodes.values()) {
       const h = n.el.offsetHeight, w = n.el.offsetWidth;
       n.inP = [n.x + Math.min(18, w / 2), n.y];                       // input on the top edge, output on the bottom edge
