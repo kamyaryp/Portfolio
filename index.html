@@ -3162,16 +3162,16 @@ const STAT_ICONS = (() => {
     // one colour per domain, each built into a pixelfx-style ramp (dark to warm white): commerce takes Digikala's red,
     // crypto & Web3 AbanTether's blue, the rest just as saturated and spread round the colour wheel. Drawn in the map's language: every art pixel is one fine dot
     const items = [
-      { d: 'E-commerce & Q-commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
-      { d: 'Crypto & Web3', code: 'WEB3', m: 32, base: '#2E46DE' },
-      { d: 'UI kits & assets', code: 'KIT', m: 6, base: '#FF9900', current: true },
-      { d: 'Landing pages', code: 'LP', m: 6, base: '#0FBD60' },
-      { d: 'SaaS, CRM & cloud', code: 'SAAS', m: 5, base: '#00B2D6' },
-      { d: 'System design', code: 'SYS', m: 4, base: '#09AE8D' },
-      { d: 'Media & VOD', code: 'VOD', m: 3, base: '#9A39EF' },
+      { d: 'E-Commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
+      { d: 'Blockchain', code: 'WEB3', m: 32, base: '#2E46DE' },
+      { d: 'UI Assets', code: 'KIT', m: 6, base: '#FF9900', current: true },
+      { d: 'Landing Pages', code: 'LP', m: 6, base: '#0FBD60' },
+      { d: 'AI', code: 'AI', m: 97 / 19, base: '#624CF0' },          // set so AI's share reads 5%
+      { d: 'SAAS, CRM & Cloud', code: 'SAAS', m: 5, base: '#00B2D6' },
+      { d: 'System Design', code: 'SYS', m: 4, base: '#09AE8D' },
+      { d: 'VOD', code: 'VOD', m: 3, base: '#9A39EF' },
       { d: 'Insurtech', code: 'INS', m: 2, base: '#83C610' },
-      { d: 'Game UI', code: 'GAME', m: 2, base: '#FF5314' },
-      { d: 'AI music tech', code: 'AI', m: 1, base: '#624CF0' },
+      { d: 'Game Design', code: 'GAME', m: 2, base: '#FF5314' },
       { d: 'Travel booking', code: 'TRV', m: 1, base: '#0D93F2' },
       { d: 'GovTech', code: 'GOV', m: 1, base: '#EE2B8C' },
       { d: 'Edtech', code: 'EDU', m: 1, base: '#F5B800' },
@@ -3184,6 +3184,7 @@ const STAT_ICONS = (() => {
       return [tint(c, K, 0.85), tint(c, K, 0.62), tint(c, K, 0.12), c, tint(c, W, 0.3), tint(c, W, 0.55), tint(c, W, 0.8), W].map(toHex); };
     for (const it of items) it.hexes = rampOf(it.base);
     const TOTAL = items.reduce((a, b) => a + b.m, 0);
+    heatEl.setAttribute('aria-label', 'Product domains as panels, each sized by its share of products: ' + items.map((it) => `${it.d} ${((it.m / TOTAL) * 100).toFixed(1)}%`).join(', ') + '.');
     const PX = 1.5;                                   // one art pixel = 2 CSS px; LEDs sit on every other art pixel
     const SEAM = 4;                                 // gap between panels in art px (8 CSS px, the spacing system's small gap)
     const CORNER = [2, 1];                          // rounded panel corners: art px cut from the first rows (about 7 CSS px)
@@ -3309,11 +3310,11 @@ const STAT_ICONS = (() => {
       const seed = Math.floor(t0 * 997) + b.i * 131 + lx * 7 + ly * 13;
       // the title's box on the LED grid, and a destination on its rim
       const m = b.mask, X0 = clampX(Math.floor((m.x0 - b.x - 1) / 2)), X1 = clampX(Math.ceil((m.x1 - b.x - 1) / 2)), Y0 = clampY(Math.floor((m.y0 - b.y - 1) / 2)), Y1 = clampY(Math.ceil((m.y1 - b.y - 1) / 2));
-      const tx = X0 + Math.round(hash(seed, 1) * (X1 - X0)), ty = Y0 + Math.round(hash(seed, 2) * (Y1 - Y0));
+      const tx = clampX(Math.round((b.w / 2 - 1) / 2)), ty = clampY(Math.round((b.h / 2 - 1) / 2));   // every trace heads for the panel's centre (it ends where it meets the title)
       const near = (x, y) => x >= X0 - 1 && x <= X1 + 1 && y >= Y0 - 1 && y <= Y1 + 1;
       const pts = [[lx, ly]];
       let axis = hash(seed, 3) < 0.5 ? 0 : 1, k = 0;
-      while (!near(lx, ly) && pts.length < 400 && k < 60) {
+      while (!near(lx, ly) && !(lx === tx && ly === ty) && pts.length < 400 && k < 60) {
         k++;
         const ddx = tx - lx, ddy = ty - ly;
         if (axis === 0 && ddx === 0) axis = 1; else if (axis === 1 && ddy === 0) axis = 0;
@@ -3422,7 +3423,7 @@ const STAT_ICONS = (() => {
         if (art[k + 3] < 24) continue;
         const ax = i % FW, ay = (i - ax) / FW, cx0 = Math.round(ax * C), cy0 = Math.round(ay * C), cx1 = Math.min(CW, Math.round((ax + 1) * C)), cy1 = Math.min(CH, Math.round((ay + 1) * C));
         const x0 = cx0 + Math.floor(JIT[i * 2] / 256 * Math.max(1, cx1 - cx0 - DK + 1)), y0 = cy0 + Math.floor(JIT[i * 2 + 1] / 256 * Math.max(1, cy1 - cy0 - DK + 1));
-        const cr = art[k], cg = art[k + 1], cb = art[k + 2];
+        const DIM = 0.92, cr = art[k] * DIM, cg = art[k + 1] * DIM, cb = art[k + 2] * DIM;   // the whole floor plan 8% darker
         for (let v = cy0; v < cy1; v++) for (let u = cx0; u < cx1; u++) { const q = (v * CW + u) * 4; d[q] = cr; d[q + 1] = cg; d[q + 2] = cb; d[q + 3] = 255; }   // the cell, solid
         const lr = cr + (246 - cr) * 0.22, lg = cg + (239 - cg) * 0.22, lb = cb + (228 - cb) * 0.22;                                          // its dot, a step lighter
         for (let v = 0; v < DK; v++) for (let u = 0; u < DK; u++) { if (x0 + u >= CW || y0 + v >= CH) continue; const q = ((y0 + v) * CW + x0 + u) * 4; d[q] = lr; d[q + 1] = lg; d[q + 2] = lb; }
