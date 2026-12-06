@@ -2673,7 +2673,7 @@ const STAT_ICONS = (() => {
     cv.className = 'vg-track'; row.append(cv); row.classList.add('is-dots');
     return { row, svg: row.querySelector('svg'), cv, qa: dated ? Math.floor(a / 3) : Infinity, qb: dated ? Math.floor(b / 3) : -1, live: dated && !x.e, n: i };
   });
-  const ON = [236, 232, 225], YR = [138, 133, 124], OFF = [74, 70, 64], GHOST = [30, 28, 26], GHOST_YR = [40, 38, 35], SIG = [255, 91, 31], SIG2 = [255, 138, 87], LIT = [246, 239, 228];
+  const ON = [236, 232, 225], YR = [138, 133, 124], OFF = [74, 70, 64], GHOST = [30, 28, 26], GHOST_YR = [40, 38, 35], TLO = [92, 89, 84], THI = [236, 232, 225], IDLE = [24, 23, 21], IDLE_E = [36, 34, 31], IDLE_YR = [48, 46, 42], SIG = [255, 91, 31], SIG2 = [255, 138, 87], LIT = [246, 239, 228];
   const drawTracks = (t) => {
     const dpr = Math.min(2, devicePixelRatio || 1);
     for (const tr of tracks) {
@@ -2684,26 +2684,28 @@ const STAT_ICONS = (() => {
       cv.style.left = (r.left - rr.left) + 'px'; cv.style.top = (r.top - rr.top) + 'px'; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
       const g = cv.getContext('2d'), id = g.createImageData(W, H), d = id.data;
       const put = (px, py, c) => { if (px < 0 || py < 0 || px >= W || py >= H) return; const q = (py * W + px) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; };
-      const BW = (W / N) * SQ, BH = Math.round(H * 0.84), BY = Math.round((H - BH) / 2), RC = 3 * dpr, SL = 3 * dpr, LW1 = Math.max(1, Math.round(dpr));
-      const block = (cx, c) => {
-        const x0 = Math.round(cx - BW / 2), x1 = Math.round(cx + BW / 2), dim = c.map((v) => Math.round(v * 0.86));
-        for (let py = 0; py < BH; py++) for (let px = x0; px < x1; px++) {
-          const ex = Math.max(RC - (px - x0 + 0.5), (px - x0 + 0.5) - (x1 - x0 - RC), 0), ey = Math.max(RC - (py + 0.5), (py + 0.5) - (BH - RC), 0);
-          if (ex * ex + ey * ey > RC * RC) continue;
-          put(px, BY + py, (py % SL) < LW1 ? dim : c);
+      // solid squares, as in aonnoysengupta.com's sprint grid: worked quarters in greys that rise to cream across each role,
+      // idle quarters dark with a hairline edge, the current quarter orange; tones drift slowly so the row breathes
+      const S2 = Math.max(4, Math.min(Math.round((W / N) * 0.8), Math.round(H * 0.9))), Y0 = Math.round((H - S2) / 2), RC = Math.max(1, Math.round(S2 * 0.14)), E = Math.max(1, Math.round(dpr));
+      const sq = (cx, fill, edge) => {
+        const x0 = Math.round(cx - S2 / 2);
+        for (let py = 0; py < S2; py++) for (let px = 0; px < S2; px++) {
+          const ex = Math.max(RC - (px + 0.5), (px + 0.5) - (S2 - RC), 0), ey = Math.max(RC - (py + 0.5), (py + 0.5) - (S2 - RC), 0), dd = ex * ex + ey * ey;
+          if (dd > RC * RC) continue;
+          const onEdge = edge && (px < E || py < E || px >= S2 - E || py >= S2 - E || dd > (RC - E) * (RC - E));
+          put(x0 + px, Y0 + py, onEdge ? edge : fill);
         }
       };
-      const cw = W / N, P = 1.35 * dpr, DS = Math.max(1, Math.round(dpr)), shine = ((t * 0.35 + tr.n * 0.13) % 1.6) * N - N * 0.3;
+      const tone = (k) => [0, 1, 2].map((j) => Math.round(TLO[j] + (THI[j] - TLO[j]) * Math.max(0, Math.min(1, k))));
+      const cw = W / N, span = Math.max(1, tr.qb - tr.qa);
       for (let i = 0; i < N; i++) {
-        const cx = (i + 0.5) * cw, cy = H / 2;
+        const cx = (i + 0.5) * cw;
         if (i >= tr.qa && i <= tr.qb) {
-          // a solid block like a terminal's block cursor (a little shorter than a chip, centred on its line): 3px corners, faint scanlines every 3px
           const now = tr.live && i === N - 1;
-          if (now && Math.floor(t / 0.53) % 2) { block(cx, GHOST); continue; }   // the current quarter blinks like the cursor
-          let c = now ? SIG : ON;
-          if (!now && Math.abs(i - shine) < 1.2) c = LIT;                  // a slow shine runs along the worked quarters
-          block(cx, c);
-        } else block(cx, yearStart.has(i) ? GHOST_YR : GHOST);            // idle quarters: the same block, barely there (the year's first a touch brighter)
+          if (now) { if (Math.floor(t / 0.53) % 2) sq(cx, IDLE, IDLE_E); else sq(cx, SIG); continue; }   // the current quarter: orange, blinking like the cursor
+          const u = (i - tr.qa) / span, jit = lh(i * 13 + tr.n * 7, 5) - 0.5, wave = Math.sin(t * 0.9 + i * 0.55 + tr.n) * 0.06;
+          sq(cx, tone(0.35 + 0.6 * u + jit * 0.22 + wave));
+        } else sq(cx, IDLE, yearStart.has(i) ? IDLE_YR : IDLE_E);       // idle: dark, a hairline edge (a touch brighter on each year's first quarter)
       }
       g.putImageData(id, 0, 0);
     }
