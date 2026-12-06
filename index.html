@@ -3279,7 +3279,7 @@ const STAT_ICONS = (() => {
       const seen = new Set();
       nodes = [];
       for (const w of wires) for (const q of [w.pts[0], w.pts[w.pts.length - 1]]) { const key = q[0] + ',' + q[1]; if (!seen.has(key)) { seen.add(key); nodes.push({ x: q[0], y: q[1], hit: -9, ramp: w.owner.ramp }); } }
-      for (const b of blocks) { b.waves = []; b.traces = []; b.nx = Math.ceil((b.w - 2) / 2); b.ny = Math.ceil((b.h - 2) / 2); b.maxTraces = Math.min(12, Math.max(1, Math.round(b.nx * b.ny / 650))); b.nextSpark = 0; }
+      for (const b of blocks) { b.waves = []; b.traces = []; b.nx = Math.ceil((b.w - 2) / 2); b.ny = Math.ceil((b.h - 2) / 2); b.maxTraces = Math.min(20, Math.max(1, Math.round(b.nx * b.ny / 650 * (b.nx * b.ny > 6000 ? 1.5 : 1)))); /* the big panels carry a few more */ b.nextSpark = 0; }
       // keep the flicker off the text: each label's text box, in art pixels
       const cr = heatEl.getBoundingClientRect();
       for (const b of blocks) {
@@ -3313,7 +3313,15 @@ const STAT_ICONS = (() => {
       const tx = clampX(Math.round((b.w / 2 - 1) / 2)), ty = clampY(Math.round((b.h / 2 - 1) / 2));   // every trace heads for the panel's centre (it ends where it meets the title)
       const near = (x, y) => x >= X0 - 1 && x <= X1 + 1 && y >= Y0 - 1 && y <= Y1 + 1;
       const pts = [[lx, ly]];
-      let axis = hash(seed, 3) < 0.5 ? 0 : 1, k = 0;
+      // come in square to the edge it started on, two LEDs deep, then keep that far from every edge: a trace never runs along
+      // the rim (where it would sit beside the panel's lit edge and read as a thicker line)
+      const MX = b.nx >= 7 ? 2 : b.nx >= 4 ? 1 : 0, MY = b.ny >= 7 ? 2 : b.ny >= 4 ? 1 : 0;
+      const inX = (v) => Math.max(MX, Math.min(b.nx - 1 - MX, v)), inY = (v) => Math.max(MY, Math.min(b.ny - 1 - MY, v));
+      let axis = lx <= MX || lx >= b.nx - 1 - MX ? 0 : 1, k = 0;
+      while (axis === 0 ? lx !== inX(lx) : ly !== inY(ly)) { if (axis === 0) lx += lx < MX ? 1 : -1; else ly += ly < MY ? 1 : -1; pts.push([lx, ly]); }
+      for (let n = 0; n < 1 + Math.floor(hash(seed, 4) * 3); n++) { const nx2 = axis === 0 ? inX(lx + Math.sign(tx - lx || 1)) : lx, ny2 = axis === 1 ? inY(ly + Math.sign(ty - ly || 1)) : ly; if (nx2 === lx && ny2 === ly) break; lx = nx2; ly = ny2; pts.push([lx, ly]); }   // a little further in
+      lx = inX(lx); ly = inY(ly);
+      axis = 1 - axis;
       while (!near(lx, ly) && !(lx === tx && ly === ty) && pts.length < 400 && k < 60) {
         k++;
         const ddx = tx - lx, ddy = ty - ly;
@@ -3322,9 +3330,9 @@ const STAT_ICONS = (() => {
         let len = Math.min(Math.abs(d), 2 + Math.floor(hash(seed, 10 + k) * Math.max(3, Math.abs(d) * 0.7)));
         if (hash(seed, 30 + k) < 0.18 && pts.length > 4) {                // a jog aside, then back on course
           const side = hash(seed, 50 + k) < 0.5 ? -1 : 1, jog = 1 + Math.floor(hash(seed, 70 + k) * 3);
-          for (let n = 0; n < jog; n++) { if (axis === 0) ly = clampY(ly + side); else lx = clampX(lx + side); pts.push([lx, ly]); if (near(lx, ly)) break; }
+          for (let n = 0; n < jog; n++) { const ox = lx, oy = ly; if (axis === 0) ly = inY(ly + side); else lx = inX(lx + side); if (ox === lx && oy === ly) break; pts.push([lx, ly]); if (near(lx, ly)) break; }
         }
-        for (let n = 0; n < len && !near(lx, ly); n++) { if (axis === 0) lx += dir; else ly += dir; pts.push([lx, ly]); }
+        for (let n = 0; n < len && !near(lx, ly); n++) { const ox = lx, oy = ly; if (axis === 0) lx = inX(lx + dir); else ly = inY(ly + dir); if (ox === lx && oy === ly) break; pts.push([lx, ly]); }
         axis = 1 - axis;
       }
       return { pts: pts.map(([x, y]) => [b.x + 1 + x * 2, b.y + 1 + y * 2]), t0 };
