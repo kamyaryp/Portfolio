@@ -2602,7 +2602,8 @@ const STAT_ICONS = (() => {
   const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   // each mark: the tile in its full brand colour with a faint ordered pixel grid (nothing scattered, so nothing glitters),
   // the symbol solid at full contrast; black tiles get a lifted ground and a hairline rim so they stand off the page.
-  // Alive, quietly: a soft light drifts across the symbol on each tile's own beat; the ground stays still.
+  // Alive, quietly: a soft light drifts across the symbol on each tile's own beat, and a few of the symbol's pixels
+  // dim for a moment and come back, like a screen refreshing; the ground stays still.
   const marks = [];
   const stipple = (el, L) => {
     const img = new Image();
@@ -2636,7 +2637,7 @@ const STAT_ICONS = (() => {
         }
         if (col) {
           const x0 = Math.round(cx * U), y0 = Math.round(cy * U), x1 = Math.min(T, Math.round((cx + 1) * U)), y1 = Math.min(T, Math.round((cy + 1) * U));
-          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) mark.push([xx, yy, ...col, cx + cy]);
+          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) mark.push([xx, yy, ...col, cy * 97 + cx]);
         } else {
           if (cx % 2 || cy % 2) continue;                    // an ordered grid: one pixel in every other art cell
           const px = Math.round(cx * U), py = Math.round(cy * U);
@@ -2656,7 +2657,12 @@ const STAT_ICONS = (() => {
         const sweep = ((t * 0.14 + seed) % 1.5) * (T * 2 + 40) - 20;   // a soft diagonal light, slow, on the symbol only
         const set = (x, y, r, gg, b, k) => { const q = (y * T + x) * 4; d[q] = r + (255 - r) * k; d[q + 1] = gg + (255 - gg) * k; d[q + 2] = b + (255 - b) * k; d[q + 3] = 255; };
         for (const [x, y, r, gg, b] of ground) set(x, y, r, gg, b, 0);
-        for (const [x, y, r, gg, b] of mark) { const e = Math.abs(x + y - sweep); set(x, y, r, gg, b, e < 14 ? (1 - e / 14) ** 2 * 0.35 : 0); }
+        const slot = Math.floor(t * 4);                                  // the symbol's own pixels stir: a few art cells at a time dip toward the ground, then come back
+        for (const [x, y, r, gg, b, cell] of mark) {
+          const h = lh(cell + seed * 131, slot), e = Math.abs(x + y - sweep);
+          if (h < 0.035) { const k = h < 0.012 ? 0.45 : 0.22, q = (y * T + x) * 4; d[q] = r + (wash[0] - r) * k; d[q + 1] = gg + (wash[1] - gg) * k; d[q + 2] = b + (wash[2] - b) * k; d[q + 3] = 255; continue; }
+          set(x, y, r, gg, b, e < 14 ? (1 - e / 14) ** 2 * 0.35 : 0);
+        }
         g.putImageData(id, 0, 0);
       };
       draw(0);
