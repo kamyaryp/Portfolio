@@ -2715,7 +2715,7 @@ const STAT_ICONS = (() => {
           if (now) { if (Math.floor(t / 0.53) % 2) sq(cx, IDLE, IDLE_E); else sq(cx, SIG); continue; }   // the current quarter: orange, blinking like the cursor
           const u = (i - tr.qa) / span, jit = lh(i * 13 + tr.n * 7, 5) - 0.5, wave = Math.sin(t * 0.9 + i * 0.55 + tr.n) * 0.06;
           sq(cx, tone(0.35 + 0.6 * u + jit * 0.22 + wave));
-        } else sq(cx, IDLE, yearStart.has(i) ? IDLE_YR : IDLE_E);       // idle: dark, a hairline edge (a touch brighter on each year's first quarter)
+        } else sq(cx, IDLE, IDLE_E);                                     // idle: one style for every empty quarter, dark with a hairline edge
       }
       g.putImageData(id, 0, 0);
     }
