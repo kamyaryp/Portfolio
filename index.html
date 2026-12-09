@@ -654,7 +654,7 @@ body { overflow-x: clip; }
 .stat { display: grid; grid-template-rows: auto 1fr; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; min-width: 0; background: var(--bg); }   /* title bars in a row share one height */
 .card-bar { display: flex; align-items: center; padding-block: var(--pad-card); background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 .card-bar .card-title { overflow: hidden; text-overflow: ellipsis; }
-.stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; image-rendering: pixelated; }
+.stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; }
 .stat__body { display: grid; gap: 8px; align-content: start; padding: var(--pad-card) var(--pad-card) var(--pad-card); min-width: 0; }
 .stat__num { margin-bottom: 10px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .stat__what { font-size: var(--fs-base); color: var(--fg); }
@@ -1028,133 +1028,144 @@ var PFX=(()=>{var S=Object.defineProperty;var ot=Object.getOwnPropertyDescriptor
 for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
 // Stat card icons: 32 x 32 art px drawn with the pixelfx painter (then stippled into 48 CSS px, see below),
 // lit from the top left, one signal colour. Geometry is laid out on a 24-unit sketch and mapped onto the 32 grid.
-const STAT_ICONS = (() => {
-  const { hex } = PFX;
-  const P = ['#2b2926', '#4b4844', '#7f7a72', '#b6b0a6', '#ece8e1', '#f6efe4'].map(hex);   // paper ramp, dark to white
-  const S = ['#6b2408', '#FF5B1F', '#FF8A57', '#FFD2BD'].map(hex);                       // the signal ramp
-  const TAU = Math.PI * 2, G = 32, M = G - 1, K = G / 24;
-  const f = (v) => (v + 0.5) * K - 0.5;                                                 // a sketch position on the 32 grid
-  const shape = (p, inside, body = 3, lit = 4, dark = 2) => {
-    for (let y = 0; y <= M; y++) for (let x = 0; x <= M; x++) {
-      if (!inside(x, y)) continue;
-      const up = inside(x, y - 1), left = inside(x - 1, y), down = inside(x, y + 1), right = inside(x + 1, y);
-      p.put(x, y, P[!up || !left ? lit : !down || !right ? dark : body], 1);
-    }
-  };
-  const disc = (cx, cy, r) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-  const spark = (p, x, y) => { x = Math.round(x); y = Math.round(y); p.put(x, y, S[3], 1); p.put(x + 1, y, S[2], 1); p.put(x, y + 1, S[2], 1); p.put(x + 1, y + 1, S[1], 1); };
-  const draw = {
-    // users: a crowd, a back row and a front row; a light passes from person to person
-    users(p, t) {
-      const order = [3, 0, 4, 1, 2], on = order[Math.floor(t * 2) % order.length];
-      const people = [[8, 5, 2.3, 3.4, 5, true], [16, 5, 2.3, 3.4, 5, true], [4, 11.5, 2.7, 3.9, 7, false], [12, 11.5, 2.7, 3.9, 7, false], [20, 11.5, 2.7, 3.9, 7, false]];
-      people.forEach(([sx, sy, r, w, h, back], i) => {
-        const cx = f(sx), hy = f(sy), hr = r * K, bw = w * K, bh = h * K, by = hy + hr + 0.5;
-        const head = disc(cx, hy, hr), body = (x, y) => y >= by && y <= by + bh && Math.abs((x - cx) / bw) ** 3 + Math.abs((y - by - bh) / bh) ** 1.6 <= 1;
-        const [bo, li, da] = back ? [1, 2, 0] : [3, 4, 2];
-        shape(p, body, back ? 1 : 2, li, da);
-        shape(p, head, bo, li, da);
-        if (i === on) spark(p, cx - 1, hy - 1.5);
-      });
-    },
-    // products: three stacked layers; the top one lifts and settles, a scan runs across it
-    products(p, t) {
-      const lift = Math.round((Math.sin(t * 2.2) + 1) * 1.1), cx = f(11.5), rx = 9 * K, ry = 4.5 * K;
-      const layer = (cy, b, l, d) => shape(p, (x, y) => Math.abs(x - cx) / rx + Math.abs(y - cy) / ry <= 1, b, l, d);
-      layer(f(16.5), 1, 2, 0); layer(f(12.5), 2, 3, 1); layer(f(8.5) - lift, 3, 5, 2);
-      const top = f(8.5) - lift, sx = Math.floor((t * 12) % 40) - 4;                    // a scan line across the top layer
-      for (let y = 0; y <= M; y++) { const x = sx + (y - Math.round(top)); if (Math.abs(x - cx) / rx + Math.abs(y - top) / ry <= 0.9) p.put(x, y, S[2], 1); }
-    },
-    // domains: a hub and its satellites, linked; a signal leaves the hub along one link at a time and lights the node it reaches
-    domains(p, t) {
-      const hub = [f(11.5), f(12)], sats = [[3.5, 4], [19.5, 3.5], [21, 15.5], [12, 21], [2.5, 17]].map(([x, y]) => [f(x), f(y)]);
-      const T = 0.9, k = Math.floor(t / T) % sats.length, u = (t % T) / T;
-      for (const [x, y] of sats) p.line(hub[0], hub[1], x, y, P[1], 1);
-      const [tx, ty] = sats[k], e = Math.min(1, u * 1.4);
-      p.line(hub[0], hub[1], hub[0] + (tx - hub[0]) * e, hub[1] + (ty - hub[1]) * e, S[1], 1);
-      sats.forEach(([x, y], i) => { shape(p, disc(x, y, 2.3 * K), 2, 4, 1); if (i === k && u > 0.7) spark(p, x - 1, y - 1); });
-      shape(p, disc(hub[0], hub[1], 3.6 * K), 3, 5, 2);
-      p.put(Math.round(hub[0]), Math.round(hub[1]), S[2], 1);
-    },
-    // countries: a globe turning; meridians slide across, a pin rides the surface
-    countries(p, t) {
-      const cx = f(11.5), cy = f(11.5), R = 10 * K, ph = (t * 0.35) % 1;
-      shape(p, disc(cx, cy, R), 1, 2, 0);
-      for (const ly of [-6 * K, 0, 6 * K]) { const hw = Math.sqrt(R * R - ly * ly) - 0.5; for (let x = Math.ceil(cx - hw); x <= cx + hw; x++) p.put(x, Math.round(cy + ly), P[2], 1); }
-      for (let m = 0; m < 4; m++) {                                                   // meridians at quarter turns, drifting with the spin
-        const a = (m / 4 + ph) * Math.PI, k = Math.cos(a);
-        for (let y = Math.ceil(-R + 1); y <= R - 1; y++) { const hw = Math.sqrt(R * R - y * y); p.put(Math.round(cx + k * hw), Math.round(cy + y), P[Math.abs(k) < 0.5 ? 3 : 2], Math.abs(k) < 0.85 ? 1 : 0.5); }
-      }
-      const pa = (ph + 0.6) * Math.PI, pk = Math.cos(pa);                            // the pin, only on the near side
-      if (Math.sin(pa) > 0) { const x = Math.round(cx + pk * 8 * K), y = Math.round(cy - 4); p.put(x, y, S[3], 1); p.put(x, y + 1, S[1], 1); p.put(x - 1, y + 1, S[2], 1); p.put(x + 1, y + 1, S[1], 1); p.put(x, y + 2, S[1], 1); p.put(x, y + 3, S[0], 1); }
-      shape(p, (x, y) => { const d = (x - cx) ** 2 + (y - cy) ** 2; return d <= R * R && d > (R - 1) * (R - 1); }, 2, 4, 1);
-    },
-    // years: an hourglass; sand runs from the top bulb to the bottom, then it turns over
-    years(p, t) {
-      const T = 6, ph = (t % T) / T, flip = ph > 0.92, cx = f(11.5);
-      const Y0 = 3, Y1 = 28, MID = (Y0 + Y1) / 2, HW = 9.3, SLOPE = 0.85;
-      const half = (y) => { const yy = y <= MID ? y - Y0 : Y1 - y; return Math.max(0.8, HW - yy * SLOPE); };
-      for (let x = 5; x <= 26; x++) { p.put(x, 1, P[4], 1); p.put(x, 2, P[2], 1); p.put(x, 29, P[3], 1); p.put(x, 30, P[1], 1); }
-      for (let y = Y0; y <= Y1; y++) { const hw = half(y); p.put(Math.round(cx - hw - 0.5), y, P[3], 1); p.put(Math.round(cx + hw + 0.5), y, P[2], 1); }
-      const run = flip ? 1 : Math.min(1, ph / 0.92), rows = 8;
-      const topRows = Math.round((1 - run) * rows), botRows = Math.round(run * rows), topEnd = Math.floor(MID), botEnd = Y1;
-      for (let y = Y0; y <= topEnd; y++) if (y >= topEnd - topRows + 1 && topRows > 0) for (let x = 0; x <= M; x++) if (Math.abs(x - cx) < half(y)) p.put(x, y, y === topEnd - topRows + 1 ? S[2] : P[3], 1);
-      for (let y = topEnd + 1; y <= botEnd; y++) if (y > botEnd - botRows) for (let x = 0; x <= M; x++) if (Math.abs(x - cx) < half(y)) p.put(x, y, y === botEnd - botRows + 1 ? P[4] : P[2], 1);
-      if (!flip && run < 1) for (let y = topEnd + 1; y <= botEnd - botRows; y++) if ((y + Math.floor(t * 10)) % 2) p.put(Math.round(cx) - (y % 2), y, S[2], 1);   // the falling stream
-    }
-  };
-  return draw;
-})();
-// The stat icons, in the map's language: each art pixel becomes one 1 px dot at a seeded random spot inside its cell
-// (32 cells over 48 px), toned by the pixel's brightness. The signal colour stays orange, its brightest pixel throws a small
-// four-point star; a few dots twinkle and a slow shine crosses each icon. 15 fps while the cards are on screen;
-// with reduced motion they hold their first frame.
+// The stat icons, in the map's language: hairline outlines over a fill of fine dots on an even 3 px grid, in the site's cream.
+// Motion is quiet, like the map's: a light passes along, a dash travels a link on a faint, edgeless glow, a ring runs out when it lands.
+// 30 fps while the cards are on screen; with reduced motion they hold their first frame.
 (() => {
   const run = () => {
     const cvs = [...document.querySelectorAll('.stat__icon')];
     if (!cvs.length) return;
-    const N = 32, OUT = 48, U = OUT / N;
+    const OUT = 48, INK = '236,232,225', BGF = 'rgb(14,13,12)', TAU = Math.PI * 2;
     const hsh = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-    const JX = new Float32Array(N * N), JY = new Float32Array(N * N);
-    for (let i = 0; i < N * N; i++) { JX[i] = 0.25 + 0.5 * hsh(i, 3); JY[i] = 0.25 + 0.5 * hsh(i, 11); }   // a light jitter: organic, but the drawing still reads
-    const items = cvs.map((c, n) => {
-      c.width = OUT; c.height = OUT;
-      const ctx = c.getContext('2d');
-      return { ctx, frame: PFX.createFrame(N, N), src: new Uint8ClampedArray(N * N * 4), img: ctx.createImageData(OUT, OUT), kind: c.dataset.icon, seed: n * 1.3 };
-    });
-    const STAR = [[255, 138, 87], [255, 91, 31], [168, 56, 15]];
+    const sm = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi), a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1); return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; };
+    let dpr = 1, DS = 1, GLOW = null;
+    const setup = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); DS = Math.max(1, Math.round(dpr * 0.9)) / dpr;   // one dot: a device pixel or two, as on the map
+      for (const c of cvs) { c.width = OUT * dpr; c.height = OUT * dpr; }
+      GLOW = document.createElement('canvas'); GLOW.width = GLOW.height = Math.round(16 * dpr);
+      const q = GLOW.getContext('2d'), r = GLOW.width / 2, gr = q.createRadialGradient(r, r, 0, r, r, r);
+      for (let i = 0; i <= 12; i++) { const u = i / 12; gr.addColorStop(u, `rgba(${INK},${(0.28 * Math.exp(-((u * 2.6) ** 2))).toFixed(4)})`); }   // faint, with no edge to it
+      q.fillStyle = gr; q.fillRect(0, 0, GLOW.width, GLOW.height);
+    };
+    // drawing helpers, in CSS px on a 48 px icon
+    const mk = (g) => {
+      const P = {
+        stroke(a, w = 1) { g.strokeStyle = `rgba(${INK},${a})`; g.lineWidth = w; g.stroke(); },
+        // the dot fill: alpha(x, y) per dot on a 3 px grid, 0 to skip
+        dots(alpha) { for (let y = 1.5; y < OUT; y += 3) for (let x = 1.5; x < OUT; x += 3) { const a = alpha(x, y); if (a > 0.01) { g.fillStyle = `rgba(${INK},${Math.min(1, a).toFixed(3)})`; g.fillRect(x - DS / 2, y - DS / 2, DS, DS); } } },
+        glow(x, y, a = 1) { g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.drawImage(GLOW, x - 8, y - 8, 16, 16); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; },
+        dash(x, y, tx, ty, a = 1) { P.glow(x, y, a); g.beginPath(); g.moveTo(x - tx * 1.6, y - ty * 1.6); g.lineTo(x + tx * 1.6, y + ty * 1.6); g.lineCap = 'butt'; P.stroke(a, 1.25); },
+        ring(x, y, r, a) { g.beginPath(); g.arc(x, y, r, 0, TAU); P.stroke(a); },
+        // the map's origin star, small: hairline arms fading to their tips, a round core
+        star(x, y, L, a = 1) {
+          P.glow(x, y, 0.8 * a);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const gr = g.createLinearGradient(x, y, x + dx * L, y + dy * L); gr.addColorStop(0, `rgba(${INK},${a})`); gr.addColorStop(1, `rgba(${INK},0)`);
+            g.strokeStyle = gr; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * L, y + dy * L); g.stroke();
+          }
+          g.fillStyle = `rgba(${INK},${a})`; g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill();
+        }
+      };
+      return P;
+    };
+    const draw = {
+      // users: a crowd, two at the back and three in front; a light passes from person to person
+      users(g, P, t) {
+        const people = [[17, 12.5, 4, 7, 18.5, 27, 0], [31, 12.5, 4, 7, 18.5, 27, 0], [10, 23, 4.6, 8, 30, 41, 1], [24, 23, 4.6, 8, 30, 41, 1], [38, 23, 4.6, 8, 30, 41, 1]];
+        const head = (p, x, y) => (x - p[0]) ** 2 + (y - p[1]) ** 2 <= p[2] * p[2];
+        const body = (p, x, y) => y >= p[4] && y <= p[5] && ((x - p[0]) / p[3]) ** 2 + ((y - p[5]) / (p[5] - p[4])) ** 2 <= 1;
+        const order = [2, 0, 3, 1, 4], ph = t / 1.1, on = order[Math.floor(ph) % 5], lit = Math.sin((ph % 1) * Math.PI);
+        const level = (i) => (people[i][6] ? 0.42 : 0.24) + (i === on ? 0.5 * lit : 0);
+        const inPerson = (p, x, y) => head(p, x, y) || body(p, x, y);
+        people.forEach((p, i) => {
+          if (p[6]) { g.fillStyle = BGF; g.beginPath(); g.ellipse(p[0], p[5], p[3] + 1.5, p[5] - p[4] + 1.5, 0, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(p[0], p[1], p[2] + 1.5, 0, TAU); g.fill(); }   // the front row stands clear of the back
+          P.dots((x, y) => inPerson(p, x, y) && (p[6] || !people.some((q) => q[6] && inPerson(q, x, y))) ? level(i) : 0);
+          const a = p[6] ? 0.9 : 0.55;
+          g.beginPath(); g.ellipse(p[0], p[5], p[3], p[5] - p[4], 0, Math.PI, TAU); g.closePath(); P.stroke(a);
+          g.beginPath(); g.arc(p[0], p[1], p[2], 0, TAU); P.stroke(a);
+        });
+      },
+      // products: three stacked layers; the top one lifts and settles, a dash runs round its edge
+      products(g, P, t) {
+        const lift = (Math.sin(t * 1.6) + 1) * 1.4, L = [[33, 0.2, 0.45], [25, 0.32, 0.7], [17 - lift, 0.55, 0.95]], RX = 18, RY = 8.5;
+        const inside = (cy, x, y) => Math.abs(x - 24) / RX + Math.abs(y - cy) / RY <= 1;
+        const path = (cy) => { g.beginPath(); g.moveTo(24, cy - RY); g.lineTo(24 + RX, cy); g.lineTo(24, cy + RY); g.lineTo(24 - RX, cy); g.closePath(); };
+        for (const [cy, da, la] of L) {
+          path(cy); g.fillStyle = BGF; g.fill();
+          P.dots((x, y) => inside(cy, x, y) && Math.abs(x - 24) / RX + Math.abs(y - cy) / RY <= 0.86 ? da : 0);
+          path(cy); P.stroke(la);
+        }
+        const cy = L[2][0], C = [[24, cy - RY], [24 + RX, cy], [24, cy + RY], [24 - RX, cy]], u = (t * 0.22) % 1, s = u * 4, k = Math.floor(s), f = s - k;
+        const [ax, ay] = C[k], [bx, by] = C[(k + 1) % 4], len = Math.hypot(bx - ax, by - ay);
+        P.dash(ax + (bx - ax) * f, ay + (by - ay) * f, (bx - ax) / len, (by - ay) / len);
+      },
+      // domains: a hub and its satellites, linked; a dash leaves the hub along one link at a time, and a ring runs out where it lands
+      domains(g, P, t) {
+        const H = [24, 25], S = [[8, 10], [37, 8], [42, 29], [25, 43], [6, 34]], T = 1.6, k = Math.floor(t / T) % S.length, u = (t % T) / T;
+        const RH = 6, RS = 3.4;                                          // the map's markers: a dot in a thin ring
+        for (const [x, y] of S) { const d = Math.hypot(x - H[0], y - H[1]), ux = (x - H[0]) / d, uy = (y - H[1]) / d; g.beginPath(); g.moveTo(H[0] + ux * RH, H[1] + uy * RH); g.lineTo(x - ux * RS, y - uy * RS); P.stroke(0.32); }   // links run ring to ring
+        const lit = (i) => i === k && u > 0.62 ? Math.sin(((u - 0.62) / 0.38) * Math.PI) : 0;
+        P.dots((x, y) => { const d = Math.hypot(x - H[0], y - H[1]); return d <= 9.5 && d > RH + 0.8 ? 0.35 * (1 - (d - RH) / 3.5) : 0; });   // a little lift round the hub, as round the map's origin
+        S.forEach(([x, y], i) => {
+          const l = lit(i);
+          g.fillStyle = `rgba(${INK},${0.75 + 0.25 * l})`; g.beginPath(); g.arc(x, y, 1.4 + 0.4 * l, 0, TAU); g.fill();
+          P.ring(x, y, RS, 0.7 + 0.3 * l);
+          if (l > 0) { const w = (u - 0.62) / 0.38; P.ring(x, y, RS + w * 5, 0.5 * (1 - w)); }
+        });
+        g.fillStyle = `rgba(${INK},1)`; g.beginPath(); g.arc(H[0], H[1], 2.2, 0, TAU); g.fill();
+        P.ring(H[0], H[1], RH, 1);
+        const [tx, ty] = S[k], e = sm(Math.min(1, u / 0.62)), d = Math.hypot(tx - H[0], ty - H[1]), r0 = RH / d, r1 = 1 - RS / d;
+        if (u < 0.62) { const q = r0 + (r1 - r0) * e; P.dash(H[0] + (tx - H[0]) * q, H[1] + (ty - H[1]) * q, (tx - H[0]) / d, (ty - H[1]) / d, Math.min(1, e * 6, (1 - e) * 6)); }
+      },
+      // countries: a globe turning; the land in dots slides across, meridians drift, a star rides the surface
+      countries(g, P, t) {
+        const cx = 24, cy = 24, R = 19, rot = t * 0.35;
+        P.dots((x, y) => {
+          const dx = (x - cx) / R, dy = (y - cy) / R, r2 = dx * dx + dy * dy;
+          if (r2 > 0.96) return 0;
+          const la = Math.asin(-dy), lo = Math.asin(Math.max(-1, Math.min(1, dx / Math.cos(la)))) + rot, n = vn(lo * 1.6 + 9, la * 1.9 + 3) * 0.7 + vn(lo * 4, la * 4 + 20) * 0.3;
+          const limb = 0.55 + 0.45 * Math.sqrt(1 - r2);           // a touch dimmer toward the edge
+          return (n > 0.6 ? 0.8 : n > 0.56 ? 0.4 : 0.07) * limb;
+        });
+        for (const la of [-0.5, 0, 0.5]) { const y = cy - Math.sin(la) * R, hw = Math.cos(la) * R; g.beginPath(); g.moveTo(cx - hw, y); g.lineTo(cx + hw, y); P.stroke(0.22); }
+        for (let m = 0; m < 3; m++) { const a = ((m / 3) * Math.PI + rot) % Math.PI, rx = Math.abs(Math.cos(a)) * R; g.beginPath(); g.ellipse(cx, cy, Math.max(0.01, rx), R, 0, 0, TAU); P.stroke(0.24); }
+        P.ring(cx, cy, R, 0.9);
+        const pl = 0.42, pa = Math.PI * 0.15 + rot * 0.9, z = Math.cos(pa);   // the star, only on the near side
+        if (z > 0) { const x = cx + Math.sin(pa) * Math.cos(pl) * R, y = cy - Math.sin(pl) * R; P.star(x, y, 5.5, sm(z / 0.35)); }
+      },
+      // years: an hourglass; sand runs from the top bulb to the bottom, then the glass turns over
+      years(g, P, t) {
+        const T = 7, ph = (t % T) / T, run = Math.min(1, ph / 0.88), turn = ph > 0.88 ? sm((ph - 0.88) / 0.12) : 0;
+        g.save(); g.translate(24, 24); g.rotate(turn * Math.PI); g.translate(-24, -24);
+        const half = (y) => 1 + 10.5 * Math.abs(y - 24) / 16;            // the glass narrows to its waist
+        const topLvl = 9 + run * 14, botLvl = 39 - run * 13;           // the sand's surface in each bulb
+        P.dots((x, y) => {
+          if (y < 8 || y > 40) return 0;
+          if (Math.abs(x - 24) > half(y) - 1.4) return 0;
+          if (y < 24 && y >= topLvl) return 0.8;
+          if (y > 24 && y >= botLvl) return 0.62;
+          return 0;
+        });
+        if (run < 1) for (let y = 25.5; y < botLvl; y += 3) { const a = 0.4 + 0.5 * ((Math.floor(t * 12) + y / 3) % 2); g.fillStyle = `rgba(${INK},${a})`; g.fillRect(24 - DS / 2, y + ((t * 36) % 3) - DS / 2, DS, DS); }   // the falling stream
+        g.beginPath(); g.moveTo(12.5, 8); g.lineTo(23, 24); g.lineTo(12.5, 40); g.moveTo(35.5, 8); g.lineTo(25, 24); g.lineTo(35.5, 40); P.stroke(0.85);
+        g.beginPath(); g.moveTo(10, 6.5); g.lineTo(38, 6.5); g.moveTo(10, 41.5); g.lineTo(38, 41.5); P.stroke(1, 1.25);
+        g.restore();
+      }
+    };
+    setup();
+    const items = cvs.map((c) => ({ g: c.getContext('2d'), kind: c.dataset.icon }));
     const paint = (t) => {
       for (const it of items) {
-        PFX.clearFrame(it.frame);
-        STAT_ICONS[it.kind](PFX.painterFor(it.frame), t);
-        PFX.composite(it.frame, it.src, null);
-        const d = it.img.data;
-        d.fill(0);
-        const dot = (x, y, r, g, b) => { if (x < 0 || y < 0 || x >= OUT || y >= OUT) return; const k = (y * OUT + x) * 4; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255; };
-        const sweep = ((t + it.seed) % 6) / 1.4 * (N * 2 + 16) - 8, tw = Math.floor(t * 7), stars = [];
-        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-          const i = y * N + x, k = i * 4;
-          if (it.src[k + 3] < 20) continue;
-          const r = it.src[k], g = it.src[k + 1], b = it.src[k + 2];
-          const px = Math.floor((x + JX[i]) * U), py = Math.floor((y + JY[i]) * U);
-          const x0 = Math.round(x * U), y0 = Math.round(y * U), x1 = Math.round((x + 1) * U), y1 = Math.round((y + 1) * U);
-          const cell = (cr, cg, cb) => { for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) dot(xx, yy, cr, cg, cb); };   // solid, like the logos' marks
-          if (r > 90 && r - b > 50) { cell(r, g, b); if (r > 250 && g > 200) stars.push([px, py]); continue; }   // the signal colour stays orange
-          let l = Math.min(1, ((0.3 * r + 0.59 * g + 0.11 * b) / 255) * 1.25 + 0.06);   // full tone: the icon as bright as the logos
-          const sh = Math.abs(x + y - sweep);
-          if (sh < 3) l = Math.min(1, l + (1 - sh / 3) * 0.5);                 // the shine
-          if (hsh(i + tw * 131, 17) < 0.025) l = 1;                             // a few dots twinkle
-          const v = Math.round(28 + 227 * l);
-          cell(v, (v * 0.975) | 0, (v * 0.93) | 0);
-        }
-        for (const [x, y] of stars) for (let q = 1; q <= 3; q++) { const c = STAR[q - 1]; dot(x + q, y, ...c); dot(x - q, y, ...c); dot(x, y + q, ...c); dot(x, y - q, ...c); }
-        it.ctx.putImageData(it.img, 0, 0);
+        const g = it.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, OUT, OUT);
+        if (draw[it.kind]) draw[it.kind](g, mk(g), t);
       }
     };
     paint(0);
+    addEventListener('resize', () => { if (Math.min(2, devicePixelRatio || 1) !== dpr) { setup(); paint(performance.now() / 1000); } });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let on = false, raf = 0, last = 0;
-    const loop = (now) => { raf = 0; if (!on) return; if (now - last > 1000 / 15) { last = now; paint(now / 1000); } raf = requestAnimationFrame(loop); };
+    const loop = (now) => { raf = 0; if (!on) return; if (now - last > 1000 / 30) { last = now; paint(now / 1000); } raf = requestAnimationFrame(loop); };
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(cvs[0].closest('.stats'));
     else { on = true; raf = requestAnimationFrame(loop); }
   };
