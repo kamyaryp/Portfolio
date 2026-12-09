@@ -57,6 +57,7 @@ img { max-width: 100%; }
 
   /* About: type set on the coloured LED panels, warm off-white, and the tooltip ground */
   --on-panel: #F4F2EE;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.16);   /* one soft shadow for the cards and the map's labels */
   --on-panel-2: color-mix(in srgb, var(--on-panel) 90%, transparent);
   --on-panel-3: color-mix(in srgb, var(--on-panel) 76%, transparent);
   --on-panel-line: color-mix(in srgb, var(--on-panel) 55%, transparent);
@@ -114,7 +115,7 @@ body {
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 
 /* HUD labels (mono, tracked caps) and the card head strip: an index chip and a label over a hairline */
-.hud { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); line-height: 1.2; }
+.hud { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: none; color: var(--faint); line-height: 1.2; }
 .hud-idx { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.15em; line-height: 1.2; padding: 4px 8px; background: var(--fg); color: var(--bg); font-variant-numeric: tabular-nums; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); min-width: 0; }
 .card-head .hud { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -254,7 +255,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
+  text-transform: none;
   line-height: 1;
   color: var(--muted);
 }
@@ -280,7 +281,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--muted);
   text-decoration: none;
   padding: 10px 14px;
@@ -312,7 +313,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--muted);
 }
 .prose { max-width: 62ch; font-size: 1.125rem; line-height: 1.65; font-weight: 300; color: var(--muted); }
@@ -333,7 +334,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 }
 .work-head h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.25rem, 4.2vw, 3.5rem); letter-spacing: -0.035em; line-height: 1; margin: 0; }
 .work-head .label::before { content: "// "; }   /* labels read as code comments */
-.work-head .label { text-transform: lowercase; letter-spacing: 0; font-size: 0.875rem; color: var(--muted); }
+.work-head .label { text-transform: none; letter-spacing: 0; font-size: 0.875rem; color: var(--muted); }
 .case-card {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -365,7 +366,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--fg);
 }
 .case-card__cta::after {
@@ -381,7 +382,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 
 .facts { margin: 0; border-top: 1px solid var(--line); }
 .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
-.facts dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); flex: none; }
+.facts dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: none; color: var(--muted); flex: none; }
 .facts dd { margin: 0; font-size: var(--fs-sm); text-align: right; min-width: 0; }
 
 /* ---------- Case study ---------- */
@@ -391,7 +392,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--muted);
   text-decoration: none;
   transition: color 200ms ease;
@@ -419,7 +420,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--well); }
 .frame img { display: block; width: 100%; height: auto; }
 .cs-figure { margin: 0; display: grid; gap: 12px; }
-.cs-figure figcaption { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cs-figure figcaption { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: none; color: var(--muted); }
 
 .cs-section {
   display: grid;
@@ -476,7 +477,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .compare { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9375rem; }
 .compare th, .compare td { padding: 18px 22px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .compare tr:last-child td, .compare tr:last-child th { border-bottom: 0; }
-.compare thead th { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+.compare thead th { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.1em; text-transform: none; color: var(--muted); background: var(--surface); }
 .compare tbody th { font-weight: 500; width: 28%; }
 .compare td { color: var(--muted); font-weight: 300; width: 24%; }
 .compare td.none { color: var(--line); }
@@ -495,7 +496,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .persona__id ul strong { color: var(--fg); font-weight: 500; }
 .attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--gutter); }
 .attr { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
-.attr h4 { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.attr h4 { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.1em; text-transform: none; color: var(--muted); }
 .attr p strong, .attr li strong { color: var(--fg); font-weight: 500; }
 .attr ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; font-weight: 300; }
 
@@ -517,7 +518,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--fg);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   border: 1px solid var(--line);
@@ -574,10 +575,10 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
    colour and cuts through the bar's bottom stroke, so it reads as one piece with the card below */
 .case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
 .ed-bar { display: flex; align-items: center; padding-block: var(--pad-card); border-bottom: 1px solid var(--line); background: var(--surface); }
-.ed-tab, .card-title { display: inline-flex; align-items: center; line-height: 1.3; padding: 0 var(--pad-card);   /* lines up with the card's content */ font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); text-transform: lowercase; white-space: nowrap; min-width: 0; }   /* a card's title reads as a code comment */
+.ed-tab, .card-title { display: inline-flex; align-items: center; line-height: 1.3; padding: 0 var(--pad-card);   /* lines up with the card's content */ font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); text-transform: none; white-space: nowrap; min-width: 0; }   /* a card's title reads as a code comment */
 .ed-tab::before, .card-title::before { content: "// "; white-space: pre; }
 .ed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
-.ed-file { margin-left: auto; padding: 0 var(--pad-card); font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-transform: lowercase; }
+.ed-file { margin-left: auto; padding: 0 var(--pad-card); font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-transform: none; }
 .ed-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .case-card .case-card__body { grid-column: auto; padding: var(--pad-card); border-right: 1px solid var(--line); gap: 0; }
 .ed-lines { list-style: none; margin: 0; padding: 0; counter-reset: ln; display: grid; gap: 22px; }
@@ -587,7 +588,7 @@ html.is-writing .nav a::after { opacity: 0 !important; animation: none !importan
 .case-card .case-card__media { grid-column: auto; margin: var(--pad-card); aspect-ratio: 16 / 10; align-self: start; background: var(--surface); }
 .facts.kv { border-top: 0; display: grid; gap: 6px; }
 .facts.kv div { justify-content: flex-start; gap: 0; padding: 0; border-bottom: 0; }
-.facts.kv dt { width: 6.5rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.facts.kv dt { width: 6.5rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .facts.kv dd { font-family: var(--font-mono); font-size: 0.8125rem; text-align: left; color: var(--fg); }
 .case-card .case-card__cta { margin-top: 4px; font-family: var(--font-body); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; text-transform: none; height: 40px; padding: 0 18px; align-items: center; border: 1px solid var(--line); border-radius: var(--pill); transition: background-color 160ms ease, border-color 160ms ease; }
 .case-card:hover .case-card__cta { background: var(--surface-2); border-color: var(--stone-300); }
@@ -606,7 +607,7 @@ body { overflow-x: clip; }
 .xmap__inner { position: fixed; z-index: -1; will-change: transform; }   /* pinned to the window; the page scrolls over it */
 .xmap canvas, .xmap svg { display: block; width: 100%; height: auto; }
 /* map labels: tiny cards from the card system, the city on a surface bar, the team below */
-.xmap__label { position: absolute; display: grid; white-space: nowrap; font-family: var(--font-body); color: var(--fg); pointer-events: none; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45); transition: opacity 240ms ease; }
+.xmap__label { position: absolute; display: grid; white-space: nowrap; font-family: var(--font-body); color: var(--fg); pointer-events: none; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-soft); transition: opacity 240ms ease; }
 .xmap__label b { display: flex; align-items: center; padding: 6px 8px; font-size: 0.8125rem; line-height: 1.3; font-weight: 500; background: var(--surface); border-bottom: 1px solid var(--line); }
 .xmap__inner.is-scrolled .xmap__label { opacity: 0; }   /* labels fade out once the page starts to scroll over the pinned map */
 .xmap__label span { display: flex; padding: 6px 8px; font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: var(--muted); }
@@ -646,7 +647,7 @@ body { overflow-x: clip; }
 }
 .bio__facts div { padding: 14px 0; flex: 1; align-items: center; }
 .bio__facts div:last-child { border-bottom: 0; }
-.bio__facts dt { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.bio__facts dt { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .bio__facts dd { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--fg); }
 
 /* key numbers: four cards */
@@ -656,13 +657,12 @@ body { overflow-x: clip; }
 .card-bar .card-title { overflow: hidden; text-overflow: ellipsis; }
 .stat__icon { display: block; width: 48px; height: 48px; margin-bottom: 20px; }
 .stat__body { display: grid; gap: 8px; align-content: start; padding: var(--pad-card) var(--pad-card) var(--pad-card); min-width: 0; }
-.stat__num { margin-bottom: 10px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
+.stat__num { margin-bottom: 10px; font-family: var(--font-display); font-size: clamp(2.5rem, 4.4vw, 3.5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .stat__what { font-size: var(--fs-base); color: var(--fg); }
 .stat__src { font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
 .stat__what, .stat__src { text-wrap: balance; }
-/* About cards are frosted glass, like the top bar: the pinned map shows through, softly blurred.
-   The glass sits on each card as a whole (one backdrop layer per card), the stat dividers are outlines over the 1px gaps */
-#view-about .stats, #view-about .card-panel { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px) sepia(0.6); backdrop-filter: blur(12px) sepia(0.6); }   /* sepia keeps whatever shows through on the warm side */
+/* About cards: solid, on the shared soft shadow; the stat dividers are outlines over the 1px gaps */
+#view-about .stats, #view-about .card-panel { background: var(--bg); box-shadow: var(--shadow-soft); }   /* solid cards on a very soft shadow (the backdrop blur left a dark rim round them) */
 #view-about .stat { background: transparent; outline: 1px solid var(--line); }
 #view-about .card-bar, #view-about .vg-bar { background: color-mix(in srgb, var(--surface) 70%, transparent); }   /* title bars on the surface colour (#141311), as in the source */
 
@@ -687,7 +687,7 @@ body { overflow-x: clip; }
 .heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; text-shadow: 0 1px 0 var(--panel-shade); }
 .js .heat-label { opacity: 0; }
 .js .heat-label.is-on { opacity: 1; }
-.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: uppercase; color: var(--on-panel); text-wrap: balance; }
+.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: none; color: var(--on-panel); text-wrap: balance; }
 .heat-count { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.4em 0.6em; font-family: var(--font-mono); color: var(--on-panel-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .heat-count em { font-style: normal; font-family: var(--font-body); font-weight: 500; font-size: max(0.75rem, 0.72em); padding: 0.15em 0.6em 0.2em; border: 1px solid var(--on-panel-line); }
 .heat-share { margin-top: 0.6em; font-family: var(--font-mono); color: var(--on-panel-3); white-space: nowrap; }
@@ -724,7 +724,7 @@ body { overflow-x: clip; }
 .vg-tab { justify-self: start; }
 .vg-bar .vgraph__axis, .vg-time { line-height: 1.3; }
 .vg-time { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); text-align: right; }
-#view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); }
+#view-about .vg-head .label { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.15em; text-transform: none; color: var(--faint); }
 .vg-head .label:last-child { text-align: right; }
 .vgraph__axis { position: relative; height: 1.3em; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; }
 .vgraph__axis span { position: absolute; top: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -737,13 +737,13 @@ body { overflow-x: clip; }
 .vg-row__logo::before { content: ""; position: absolute; inset: 0; margin: auto; width: calc(var(--lw) * 1.5px); height: calc(var(--lh) * 1.5px); inset: round(down, calc((100% - var(--lh) * 1.5px) / 2), 1px) auto auto round(down, calc((100% - var(--lw) * 1.5px) / 2 + var(--dx, 0) * 1.5px), 1px); /* whole-pixel offsets keep the art pixels crisp; --dx nudges a mark for optical centre */ background: var(--logo) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .vg-row__logo.is-dots { background: none; border-color: transparent; }   /* stippled: the dots carry the tile */
 .vg-row__logo.is-dots::before { display: none; }
-.vg-row__dots { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); image-rendering: pixelated; }
+.vg-row__dots { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vg-row__domain, .vg-row__co, .vg-tags { grid-column: 2; }
 .vg-row__domain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vg-row__loc { margin-left: 12px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }   /* where: on the name's line, as a quiet mono note (the same place names as the map) */
 /* job attributes as tags: role, focus and years, in mono caps inside hairline boxes; two kinds, both neutral: the role brighter */
 .vg-tags { align-self: end; display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }   /* one line; a tag that runs out of room ends in an ellipsis */
-.tag { display: inline-block; height: 20px; padding: 1px 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; line-height: 18px; letter-spacing: 0; text-transform: lowercase; color: var(--muted); background: var(--surface); white-space: nowrap; }
+.tag { display: inline-block; height: 20px; padding: 1px 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); background: var(--surface); white-space: nowrap; }
 .vg-tags .tag { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vg-tags .tag.is-role { color: var(--fg); background: var(--line); }   /* the role leads: cream type on a brighter fill */
 .tag.is-role { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 50%, transparent); background: color-mix(in srgb, var(--fg) 7%, transparent); }   /* the role leads: whiter type and edge */
@@ -969,12 +969,12 @@ body { font-size: 1rem; line-height: 1.5; }
 h1 i, h2 i, h3 i, .bio__lead strong, .cs-note strong { font-style: italic; font-weight: 500; }
 /* top bar */
 .brand__name { font-family: var(--font-body); font-weight: 400; font-size: 1.25rem; letter-spacing: -0.01em; }
-.brand__role { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+.brand__role { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .nav a { font-family: var(--font-body); font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .nav a[aria-current="true"] { color: var(--fg); font-weight: 500; }   /* the active page reads like the current year on the timeline: cream and heavier, the rest stone */
 /* labels and kickers: mono, lowercase */
 .label, .work-head .label, .ed-file, .cs-back, .facts dt, .cs-figure figcaption, .cs-num, .compare thead th, .attr h4, .tags, .hud, .case-card__cta, #view-about .vg-head .label {
-  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: lowercase; color: var(--muted); }
+  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .work-head .label, .ed-tab, .card-title, .ed-file { font-size: 0.875rem; }
 .ed-lines > li::before { font-size: 0.8125rem; color: var(--muted); }
 .facts.kv dt, .facts.kv dd, .facts dd { font-family: var(--font-mono); font-size: 0.8125rem; }
@@ -1001,7 +1001,7 @@ h1 i, h2 i, h3 i, .bio__lead strong, .cs-note strong { font-style: italic; font-
 .bio__lead, .cs-note { font-weight: 300; letter-spacing: -0.03em; color: var(--faint); }
 .bio__lead strong, .cs-note strong { color: var(--fg); }
 /* numbers and small print */
-.stat__num { font-weight: 300; letter-spacing: -0.03em; }
+.stat__num { font-weight: 400; letter-spacing: -0.03em; }   /* numbers a step heavier than the display headings, so they hold their own */
 .stat__src { font-size: 0.9375rem; line-height: 1.4; color: var(--accent-2); }
 .vg-row__dur, .vgraph__axis, .vg-time { font-family: var(--font-mono); }
 .xmap__label b { font-family: var(--font-body); font-size: 0.9375rem; line-height: 20px; font-weight: 400; letter-spacing: -0.005em; }   /* whole-pixel line heights, so the second row's text lands on whole pixels too */
@@ -1301,7 +1301,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">Product <i>Designer.</i></p>
               <p class="cert__meta">Issued by Uxcel, Sep 2024.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential 1U4778IX93NO</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential 1U4778IX93NO</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1310,7 +1310,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">UX <i>Research.</i></p>
               <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential PZV8ZW5V2NIW</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential PZV8ZW5V2NIW</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1319,7 +1319,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">Color <i>Psychology.</i></p>
               <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential SST7WYSPML7C</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential SST7WYSPML7C</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1328,7 +1328,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">Design <i>Terminology.</i></p>
               <p class="cert__meta">Issued by Uxcel, Jan 2024.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential W7VUQALJ6Q2S</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential W7VUQALJ6Q2S</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1337,7 +1337,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">UI Components <i>II.</i></p>
               <p class="cert__meta">Issued by Uxcel, Jul 2023.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential CP2FAXHRRHGG</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential CP2FAXHRRHGG</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1346,7 +1346,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">UI Components <i>I.</i></p>
               <p class="cert__meta">Issued by Uxcel, Jul 2023.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential OG3Q4406WGL3</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential OG3Q4406WGL3</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1355,7 +1355,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title"><i>Wireframing.</i></p>
               <p class="cert__meta">Issued by Uxcel, Nov 2022.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential U9CXEJ5JJ9L9</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential U9CXEJ5JJ9L9</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -1364,7 +1364,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
               <p class="cert__title">UX Design <i>Foundations.</i></p>
               <p class="cert__meta">Issued by Uxcel, Oct 2022.</p>
               <div class="cert__foot">
-                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">credential LQUROPPWTQQ0</div></div>
+                <div><div class="cert__sig" aria-hidden="true">Kamyar</div><div class="cert__id">Credential LQUROPPWTQQ0</div></div>
                 <div class="cert__seal" aria-hidden="true"><span>k*</span></div>
               </div>
             </figure>
@@ -2419,14 +2419,14 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
   const parse = (s) => s ? s.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
   // undated projects (s: undefined) show an empty track and "Project"
   const roles = [
-    { co: 'Digikala', loc: 'tehran, on-site', role: 'Senior Product Designer', d: 'Q-commerce & e-commerce', s: '2024-03', e: null },
-    { co: 'UI8', loc: 'dubai, remote', role: 'Affiliate Product Designer', d: 'Design assets', s: '2020-09', e: null },
-    { co: 'Djoid', loc: 'berlin, remote', role: 'Product Designer', d: 'AI & music tech', s: '2023-04', e: '2024-06' },
-    { co: 'AbanTether', loc: 'tehran, on-site', role: 'Senior Product Designer', d: 'Fintech & crypto', s: '2023-02', e: '2024-05' },
-    { co: 'Gala', loc: 'los angeles, remote', role: 'Product Designer', d: 'Web3 & DeFi', s: '2022-02', e: '2023-02' },
-    { co: 'Trakdesk', loc: 'atlanta, remote', role: 'Product Designer', d: 'SaaS & CRM', s: '2021-03', e: '2022-02' },
-    { co: 'Imen Aria', loc: 'tehran, on-site', role: 'UI/UX Designer', d: 'SaaS, cloud & networks', s: '2020-01', e: '2022-02' },
-    { co: 'EasyBimeh', loc: 'tehran, on-site', role: 'UI/UX Designer', d: 'Insurtech CRM', s: '2017-10', e: '2020-01' }
+    { co: 'Digikala', loc: 'Tehran, on-site', role: 'Senior Product Designer', d: 'Q-commerce & e-commerce', s: '2024-03', e: null },
+    { co: 'UI8', loc: 'Dubai, remote', role: 'Affiliate Product Designer', d: 'Design assets', s: '2020-09', e: null },
+    { co: 'Djoid', loc: 'Berlin, remote', role: 'Product Designer', d: 'AI & music tech', s: '2023-04', e: '2024-06' },
+    { co: 'AbanTether', loc: 'Tehran, on-site', role: 'Senior Product Designer', d: 'Fintech & crypto', s: '2023-02', e: '2024-05' },
+    { co: 'Gala', loc: 'Los Angeles, remote', role: 'Product Designer', d: 'Web3 & DeFi', s: '2022-02', e: '2023-02' },
+    { co: 'Trakdesk', loc: 'Atlanta, remote', role: 'Product Designer', d: 'SaaS & CRM', s: '2021-03', e: '2022-02' },
+    { co: 'Imen Aria', loc: 'Tehran, on-site', role: 'UI/UX Designer', d: 'SaaS, cloud & networks', s: '2020-01', e: '2022-02' },
+    { co: 'EasyBimeh', loc: 'Tehran, on-site', role: 'UI/UX Designer', d: 'Insurtech CRM', s: '2017-10', e: '2020-01' }
   ];
   const dur = (m) => { const y = Math.floor(m / 12), r = m % 12; return (y ? y + 'y' : '') + (y && r ? ' ' : '') + (r ? r + 'm' : ''); };
   const SQ = 0.7; // a worked quarter's box, as a share of one quarter's width (the year labels start on a box's left edge)
@@ -2463,74 +2463,100 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     row.append(t);
     rowsEl.append(row);
   }
-  // the marks in the map's language: tile and mark become one field of 1 px dots, one per 1.5 px cell (one art pixel),
-  // each at a seeded random spot inside its cell; the ground takes the tile's colour, the mark keeps its own colours
+  // the marks in the map's language: each mark a clean shape (its pixel steps rounded off) in its own colours, with a fine dot grid
+  // running through it; the tile keeps its brand colour, with an even dot grid of its own and a hairline rim
   const lh = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  // each mark: the tile in its full brand colour with a faint ordered pixel grid (nothing scattered, so nothing glitters),
-  // the symbol solid at full contrast; black tiles get a lifted ground and a hairline rim so they stand off the page.
-  // Alive, quietly: a soft light drifts across the symbol on each tile's own beat, and a few of the symbol's pixels
-  // dim for a moment and come back, like a screen refreshing; the ground stays still.
+  // Alive, quietly: a slow wave runs across each mark's dots on the tile's own beat, as across the worked countries on the map
   const marks = [];
+  // the outline of a set of cells: the edges between inside and outside, linked into loops, then rounded off (Chaikin)
+  const outline = (inside, G) => {
+    const seg = new Map(), key = (x, y) => x + ',' + y, add = (a, b) => { (seg.get(key(...a)) || seg.set(key(...a), []).get(key(...a))).push(b); };
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      if (!inside(x, y)) continue;                      // edges run clockwise round each inside cell, so loops close
+      if (!inside(x, y - 1)) add([x, y], [x + 1, y]);
+      if (!inside(x + 1, y)) add([x + 1, y], [x + 1, y + 1]);
+      if (!inside(x, y + 1)) add([x + 1, y + 1], [x, y + 1]);
+      if (!inside(x - 1, y)) add([x, y + 1], [x, y]);
+    }
+    const loops = [];
+    for (const [k0] of seg) {
+      while ((seg.get(k0) || []).length) {
+        const start = k0.split(',').map(Number), loop = [start]; let cur = start, guard = 0;
+        do { const list = seg.get(key(...cur)); const nx = list.shift(); if (!list.length) seg.delete(key(...cur)); loop.push(nx); cur = nx; } while (key(...cur) !== k0 && seg.get(key(...cur)) && ++guard < 5000);
+        loop.pop();
+        let P = loop;
+        for (let it = 0; it < 3; it++) { const Q = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; Q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } P = Q; }
+        if (P.length > 2) loops.push(P);
+      }
+    }
+    return loops;
+  };
   const stipple = (el, L) => {
     const img = new Image();
     img.onload = () => {
-      const T = 64, U = 1.5, GX = T / U, G = Math.ceil(GX), RC = 7 / U, R7 = 7;
+      const T = 64, K = 2, D = T * K, U = 1.5, GX = T / U, G = Math.ceil(GX), R = 7;
       const off = document.createElement('canvas');
       off.width = img.naturalWidth; off.height = img.naturalHeight;
       const og = off.getContext('2d');
       og.drawImage(img, 0, 0);
       const src = og.getImageData(0, 0, off.width, off.height).data, sc = off.width / L.w;
       const bg = rgb(L.bg || '#1c1a18'), dark = bg[0] + bg[1] + bg[2] < 60;
-      const wash = dark ? [30, 28, 26] : bg;                                                  // the tile, solid, in its own colour (black lifted to the card surface)
-      const rim = dark ? [58, 55, 51] : null;                                                 // black tiles: a hairline rim
-      const grain = dark ? [44, 42, 39] : bg.map((v) => Math.round(v + (255 - v) * 0.1));    // the pixel grid over it, faint
+      const wash = dark ? [30, 28, 26] : bg;                                                     // the tile, solid, in its own colour (black lifted to the card surface)
+      const tone = (c, k) => c.map((v) => Math.round(v + ((dark || v < 128 ? 255 : 0) - v) * k));
+      const rim = dark ? [62, 59, 55] : tone(bg, 0.22), grain = dark ? [48, 46, 43] : tone(bg, 0.12);
       const ox = Math.round((GX - L.w) / 2 + (L.dx || 0)), oy = Math.round((GX - L.h) / 2);
-      const tile = new Uint8Array(T * T);                   // pixels inside the rounded tile
-      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-        const ex = Math.max(R7 - (x + 0.5), (x + 0.5) - (T - R7), 0), ey = Math.max(R7 - (y + 0.5), (y + 0.5) - (T - R7), 0);
-        const dd = ex * ex + ey * ey;
-        if (dd <= R7 * R7) tile[y * T + x] = rim && (x < 1 || y < 1 || x >= T - 1 || y >= T - 1 || dd > (R7 - 1) * (R7 - 1)) ? 2 : 1;
-      }
-      const ground = [], mark = [];                         // [x, y, r, g, b, seed]
+      // the mark, cell by cell, its colours grouped (each group gets its own outline)
+      const cells = new Array(G * G).fill(null), groups = new Map();
       for (let cy = 0; cy < G; cy++) for (let cx = 0; cx < G; cx++) {
-        const ex = Math.max(RC - (cx + 0.5), (cx + 0.5) - (GX - RC), 0), ey = Math.max(RC - (cy + 0.5), (cy + 0.5) - (GX - RC), 0);
-        if (ex * ex + ey * ey > RC * RC) continue;
         const ax = cx - ox, ay = cy - oy;
-        let col = null;
-        if (ax >= 0 && ay >= 0 && ax < L.w && ay < L.h) {
-          const k = (Math.floor((ay + 0.5) * sc) * off.width + Math.floor((ax + 0.5) * sc)) * 4;
-          if (src[k + 3] > 128) col = [src[k], src[k + 1], src[k + 2]];
-        }
-        if (col) {
-          const x0 = Math.round(cx * U), y0 = Math.round(cy * U), x1 = Math.min(T, Math.round((cx + 1) * U)), y1 = Math.min(T, Math.round((cy + 1) * U));
-          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) mark.push([xx, yy, ...col, cy * 97 + cx]);
-        } else {
-          if (cx % 2 || cy % 2) continue;                    // an ordered grid: one pixel in every other art cell
-          const px = Math.round(cx * U), py = Math.round(cy * U);
-          if (px < T && py < T) ground.push([px, py, ...grain, 0]);
-        }
+        if (ax < 0 || ay < 0 || ax >= L.w || ay >= L.h) continue;
+        const k = (Math.floor((ay + 0.5) * sc) * off.width + Math.floor((ax + 0.5) * sc)) * 4;
+        if (src[k + 3] <= 128) continue;
+        const col = [src[k], src[k + 1], src[k + 2]], gk = col.map((v) => v >> 5).join('.');
+        if (!groups.has(gk)) groups.set(gk, { col, n: 0 });
+        const gr = groups.get(gk); gr.n++; cells[cy * G + cx] = gk;
+      }
+      // the still layer: tile, dot grid, rim and the marks' outlines, drawn once
+      const base = document.createElement('canvas'); base.width = base.height = D;
+      const b = base.getContext('2d'); b.scale(K, K);
+      const rr = (x, y, w, h, r) => { b.beginPath(); b.moveTo(x + r, y); b.arcTo(x + w, y, x + w, y + h, r); b.arcTo(x + w, y + h, x, y + h, r); b.arcTo(x, y + h, x, y, r); b.arcTo(x, y, x + w, y, r); b.closePath(); };
+      rr(0, 0, T, T, R); b.fillStyle = `rgb(${wash})`; b.fill();
+      b.fillStyle = `rgb(${grain})`;
+      for (let y = 3; y < T - 2; y += 3) for (let x = 3; x < T - 2; x += 3) {                // an even grid of fine dots, as on the map, clear of the mark
+        const c = cells[Math.floor(y / U) * G + Math.floor(x / U)];
+        if (!c) b.fillRect(x - 0.5, y - 0.5, 1, 1);
+      }
+      rr(0.5, 0.5, T - 1, T - 1, R - 0.5); b.strokeStyle = `rgb(${rim})`; b.lineWidth = 1; b.stroke();
+      b.lineJoin = 'round'; b.lineWidth = 1;
+      // the mark: its cells in their own colours, clipped to the mark's silhouette with the pixel steps rounded off, so it reads as a clean shape
+      const markCv = document.createElement('canvas'); markCv.width = markCv.height = D;
+      const m = markCv.getContext('2d'); m.scale(K, K);
+      const loops = outline((x, y) => x >= 0 && y >= 0 && x < G && y < G && !!cells[y * G + x], G);
+      m.beginPath(); for (const P of loops) { P.forEach(([x, y], k) => (k ? m.lineTo(x * U, y * U) : m.moveTo(x * U, y * U))); m.closePath(); }
+      m.clip('evenodd');
+      for (let i = 0; i < G * G; i++) if (cells[i]) { m.fillStyle = `rgb(${groups.get(cells[i]).col})`; m.fillRect((i % G) * U - 0.25, ((i / G) | 0) * U - 0.25, U + 0.5, U + 0.5); }
+      // a fine dot grid through the mark, as on the map: tiny dots of the tile's colour on whole device pixels
+      const dots = [];
+      for (let y = 1.5; y < T; y += 3) for (let x = 1.5; x < T; x += 3) {
+        const cx = Math.floor(x / U), cy = Math.floor(y / U); if (!cells[cy * G + cx]) continue;
+        const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => cells[(cy + dy) * G + cx + dx]);   // only where the mark is thick enough to carry them
+        if (nb) dots.push([Math.round(x * K) - 1, Math.round(y * K) - 1]);
       }
       const cv = document.createElement('canvas');
-      cv.width = T; cv.height = T; cv.className = 'vg-row__dots';
-      const g = cv.getContext('2d'), id = g.createImageData(T, T);
+      cv.width = cv.height = D; cv.className = 'vg-row__dots';
+      const g = cv.getContext('2d');
       el.append(cv);
       el.classList.add('is-dots');
       const seed = marks.length * 1.7;
       const draw = (t) => {
-        const d = id.data;
-        d.fill(0);
-        for (let i = 0; i < T * T; i++) if (tile[i]) { const q = i * 4, c = tile[i] === 2 ? rim : wash; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; }
-        const sweep = ((t * 0.14 + seed) % 1.5) * (T * 2 + 40) - 20;   // a soft diagonal light, slow, on the symbol only
-        const set = (x, y, r, gg, b, k) => { const q = (y * T + x) * 4; d[q] = r + (255 - r) * k; d[q + 1] = gg + (255 - gg) * k; d[q + 2] = b + (255 - b) * k; d[q + 3] = 255; };
-        for (const [x, y, r, gg, b] of ground) set(x, y, r, gg, b, 0);
-        const slot = Math.floor(t * 4);                                  // the symbol's own pixels stir: a few art cells at a time dip toward the ground, then come back
-        for (const [x, y, r, gg, b, cell] of mark) {
-          const h = lh(cell + seed * 131, slot), e = Math.abs(x + y - sweep);
-          if (h < 0.035) { const k = h < 0.012 ? 0.45 : 0.22, q = (y * T + x) * 4; d[q] = r + (wash[0] - r) * k; d[q + 1] = gg + (wash[1] - gg) * k; d[q + 2] = b + (wash[2] - b) * k; d[q + 3] = 255; continue; }
-          set(x, y, r, gg, b, e < 14 ? (1 - e / 14) ** 2 * 0.35 : 0);
+        g.clearRect(0, 0, D, D); g.drawImage(base, 0, 0); g.drawImage(markCv, 0, 0);
+        g.fillStyle = `rgb(${wash})`;
+        for (const [x, y] of dots) {
+          const w = 0.5 + 0.5 * Math.sin(t * 1.6 - (x + y) * 0.045 + seed * 3);   // a slow wave runs across the dots
+          g.globalAlpha = 0.16 + 0.34 * w * w; g.fillRect(x, y, K, K);
         }
-        g.putImageData(id, 0, 0);
+        g.globalAlpha = 1;
       };
       draw(0);
       marks.push({ draw, el });
@@ -3381,7 +3407,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     ['wf', 'Wireframing', 'ux', ['ued'], '1 endorsement'],
     ['ixd', 'Interaction Design', 'ux', ['ued']],
     ['proto', 'Prototyping', 'ux', ['ixd'], '1 endorsement'],
-    ['xd', 'Adobe XD', 'ux', ['proto'], 'passed assessment\n9 endorsements'],
+    ['xd', 'Adobe XD', 'ux', ['proto'], 'Passed assessment\n9 endorsements'],
     ['ut', 'Usability Testing', 'ux', ['ued']],
     ['ui', 'User Interface Design', 'ui', ['pd'], '3 endorsements'],
     ['figma', 'Figma', 'ui', ['ui', 'proto'], '2 endorsements'],
@@ -3407,10 +3433,10 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     ['ins', 'Insurance', 'dom', ['pd']],
     ['d3', '3D Illustration', 'viz', ['pd']],
     ['blender', 'Blender', 'viz', ['d3'], '2 endorsements'],
-    ['sku', 'SketchUp', 'viz', ['d3'], 'passed assessment'],
+    ['sku', 'SketchUp', 'viz', ['d3'], 'Passed assessment'],
     ['d2', '2D Illustration', 'viz', ['pd']],
-    ['ai2', 'Adobe Illustrator', 'viz', ['d2'], 'passed assessment\n8 endorsements'],
-    ['ps', 'Adobe Photoshop', 'viz', ['d2'], 'passed assessment\n6 endorsements']
+    ['ai2', 'Adobe Illustrator', 'viz', ['d2'], 'Passed assessment\n8 endorsements'],
+    ['ps', 'Adobe Photoshop', 'viz', ['d2'], 'Passed assessment\n6 endorsements']
   ];
   // columns, top to bottom, each entry [id, depth] (depth indents the node under its parent)
   const COLS = [
