@@ -1004,8 +1004,8 @@ h1 i, h2 i, h3 i, .bio__lead strong, .cs-note strong { font-style: italic; font-
 .stat__num { font-weight: 300; letter-spacing: -0.03em; }
 .stat__src { font-size: 0.9375rem; line-height: 1.4; color: var(--accent-2); }
 .vg-row__dur, .vgraph__axis, .vg-time { font-family: var(--font-mono); }
-.xmap__label b { font-family: var(--font-body); font-size: 0.9375rem; font-weight: 400; letter-spacing: -0.005em; }
-.xmap__label span { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--ash-300); }   /* the team: a detail, in mono like every other label, a step lighter than muted */
+.xmap__label b { font-family: var(--font-body); font-size: 0.9375rem; line-height: 20px; font-weight: 400; letter-spacing: -0.005em; }   /* whole-pixel line heights, so the second row's text lands on whole pixels too */
+.xmap__label span { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--ash-300); }   /* the team: a detail, in mono like every other label, a step lighter than muted */
 .heat-name { font-weight: 500; }
 .contact__email { font-weight: 300; letter-spacing: -0.03em; }
 </style>
@@ -2186,7 +2186,14 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     S = W / (2 * XW) * dpr; OX = W * dpr / 2;
     full = Math.round((YN - YS) * S / dpr);
     SZ = Math.max(0.6, Math.min(1, W / 1440));                    // marks scale down with the map on small screens
-    for (const k in cities) { const c = cities[k], [X, Y] = proj(...c.ll); c.X = X; c.Y = Y; c.el.style.left = (X / dpr) + 'px'; c.el.style.top = (Y / dpr) + 'px'; }
+    for (const k in cities) { const c = cities[k], [X, Y] = proj(...c.ll); c.X = X; c.Y = Y; c.el.style.transform = ''; c.el.style.left = (X / dpr) + 'px'; c.el.style.top = (Y / dpr) + 'px'; }
+    // then each label lands on whole pixels: its CSS offset is read once and folded into left/top, so no label's text sits between pixels and blurs
+    for (const k in cities) {
+      const el = cities[k].el, tf = getComputedStyle(el).transform;
+      if (!tf || tf === 'none' || !el.offsetWidth) continue;
+      const m = new DOMMatrixReadOnly(tf);
+      el.style.left = Math.round(cities[k].X / dpr + m.m41) + 'px'; el.style.top = Math.round(cities[k].Y / dpr + m.m42) + 'px'; el.style.transform = 'none';
+    }
   };
   // the raster for a width: only as tall as the window can ever show of it (the map is pinned, the page scrolls over it)
   const build = (h) => {
