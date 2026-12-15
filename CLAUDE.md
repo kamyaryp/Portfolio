@@ -51,11 +51,11 @@ no hard glow edges. Respect `prefers-reduced-motion` (hold the first frame). Ani
 | Stat icons | `<canvas class="stat__icon" data-icon=…>`, script after pixelfx | 48 px canvas at dpr: users, products, domains, countries, years. Hairline outlines + 3 px dot fill + small dash/ring motion. |
 | Stat numbers | `.stat__num` | General Sans 400. |
 | Experience timeline | `/* Experience timeline… */` | Rows from the `roles` array (company, `loc`, role, focus, start/end). Quarter squares: solid UI, idle squares share one style. Company logos: `LOGOS` (pixel PNG data URLs, 3 image px per art px; no high-res sources in the repo), rendered by `stipple()` as clean shapes (silhouette smoothed with Chaikin, clipped) in brand colours, a fine dot grid through the mark with a slow wave, brand-colour tile with an even dot grid and hairline rim. |
-| Product domains | heat-map panels (pixelfx LED panels) | Big and small cards use the same pixel size; random "server light" blinks; routes avoid card edges. |
+| Product domains | heat map, `/* ---- Domains as a heat map, drawn in the map's language… */` | Squarified panels (area = share), each kept in its brand colour: dots on the map's even grid (one grid across all panels) over a faint colour wash, hairline rounded outline. Current domains (`current: true`) brighter with the map's slow pulse; drifting "weather" lifts dots toward warm white. Dots run under the titles (no cleared field: he disliked the dark hollow). Cream dashes run the seam wires on a faint glow; landings send a cream ring through the dots. Small panels show a code + tooltip. |
 | Skills | separate `<script>` (`/* Skills, from LinkedIn… */`) | Read-only node graph, top-to-bottom, parent/child skills. |
 | Certifications | separate `<script>` | 8 Uxcel certificates in a draggable stack. |
 
-`pixelfx` (MIT, inlined as `PFX`) is still used by the domain heat map; the map, stat icons and logos no longer use it.
+`pixelfx` (MIT, inlined as `PFX`) is now only used by the unused `'chip'` / `'grid'` domain views (`DOMAINS_VIEW = 'heat'`); the map, stat icons, logos and heat map don't use it.
 
 ## Housekeeping notes
 

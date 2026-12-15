@@ -679,22 +679,22 @@ body { overflow-x: clip; }
 .die-legend div { display: flex; gap: 10px; align-items: baseline; }
 .die-legend dt { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-xs); color: var(--fg); min-width: 3.5em; }
 .die-legend dd { margin: 0; color: var(--muted); }
-/* domains as a heat map: LED panels drawn by pixelfx, labels set large on top */
+/* domains as a heat map in the map's language: dot fields in hairline outlines, each in its domain's colour, on one canvas; labels set large on top */
 .heat { position: relative; margin: 0; display: grid; gap: 24px; }
-.heat canvas { display: block; image-rendering: pixelated; border-radius: var(--radius-sm); }
+.heat canvas { display: block; }
 .heat-card { padding: 0; }
 .heat-card__body { padding: var(--pad-card); }
 .heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; text-shadow: 0 1px 0 var(--panel-shade); }
 .js .heat-label { opacity: 0; }
 .js .heat-label.is-on { opacity: 1; }
-.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: none; color: var(--on-panel); text-wrap: balance; }
+.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: none; color: var(--fg); text-wrap: balance; }
 .heat-count { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.4em 0.6em; font-family: var(--font-mono); color: var(--on-panel-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .heat-count em { font-style: normal; font-family: var(--font-body); font-weight: 500; font-size: max(0.75rem, 0.72em); padding: 0.15em 0.6em 0.2em; border: 1px solid var(--on-panel-line); }
 .heat-share { margin-top: 0.6em; font-family: var(--font-mono); color: var(--on-panel-3); white-space: nowrap; }
 .heat-label.is-code { gap: 2px; padding: 6px; }
 .heat-label.is-code .heat-name { font-family: var(--font-body); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0; }
 .heat-label.is-code .heat-count { font-size: 0.75rem; }
-.heat-tip { position: absolute; z-index: 2; display: grid; gap: 4px; padding: 9px 12px 10px; background: var(--tip-bg); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--c, var(--fg)); pointer-events: none; transform: translateY(4px); transition: opacity 140ms ease, transform 140ms ease; white-space: nowrap; }
+.heat-tip { position: absolute; z-index: 2; display: grid; gap: 4px; padding: 9px 12px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: inset 3px 0 0 var(--c, var(--fg)), var(--shadow-soft); pointer-events: none; transform: translateY(4px); transition: opacity 140ms ease, transform 140ms ease; white-space: nowrap; }
 .js .heat-tip { opacity: 0; }
 .heat-tip.is-on { opacity: 1; transform: none; }
 .heat-tip b { font-weight: 500; font-size: var(--fs-sm); color: var(--fg); }
@@ -2638,7 +2638,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
   //   Media & streaming: Cinemarex and its VOD dashboard and app, Khabaryab
   //   Insurtech: EasyBimeh B2B and B2C · Gaming: Mr. Boof, Gala's metaverse game · AI & music: Djoid · Travel: the airline
   //   Government: the ministry · Edtech & childcare: Kidcare · Beauty & self-care: Mootime (salon discovery and booking)
-  // which view the Domains section shows: 'heat' (a heat map of LED panels), 'grid' (one tile per product) or 'chip' (a die floor plan)
+  // which view the Domains section shows: 'heat' (a heat map in the map's dots and hairlines, a colour per domain), 'grid' (one tile per product) or 'chip' (a die floor plan)
   const DOMAINS_VIEW = 'heat';
   const chipEl = document.getElementById('bubbles');
   const F = window.PFX;
@@ -3046,12 +3046,14 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     addEventListener('viewchange', (e) => { if (e.detail.id === 'about') requestAnimationFrame(() => { draw(); kick(); }); });
     (document.fonts?.ready || Promise.resolve()).then(draw);
   }
-  // ---- Domains as a heat map: one LED panel per domain, its area = products in it ----
+  // ---- Domains as a heat map, drawn in the map's language: one panel per domain, its area = its share of products. Each panel is a field of
+  // fine dots on the map's even grid inside a hairline outline, both in the domain's own colour (commerce takes Digikala's red, crypto & Web3
+  // AbanTether's blue, the rest just as saturated, spread round the wheel); the domains I work in now are brighter, with the slow pulse of the
+  // map's worked countries; a faint weather drifts across. Tiny dashes run the seams between panels on a faint glow, and where one
+  // lands a ring runs out through the dots ----
   const heatEl = document.getElementById('bubbles');
-  if (heatEl && F && DOMAINS_VIEW === 'heat') {
+  if (heatEl && DOMAINS_VIEW === 'heat') {
     heatEl.className = 'heat';
-    // one colour per domain, each built into a pixelfx-style ramp (dark to warm white): commerce takes Digikala's red,
-    // crypto & Web3 AbanTether's blue, the rest just as saturated and spread round the colour wheel. Drawn in the map's language: every art pixel is one fine dot
     const items = [
       { d: 'E-Commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
       { d: 'Blockchain', code: 'WEB3', m: 32, base: '#2E46DE' },
@@ -3068,20 +3070,24 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       { d: 'Edtech', code: 'EDU', m: 1, base: '#F5B800' },
       { d: 'Beauty booking', code: 'BTY', m: 1, base: '#E830E8' }
     ];
-    const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
-    const toHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-    const tint = (c, to, k) => c.map((v, n) => v + (to[n] - v) * k);
-    const rampOf = (base) => { const c = hx(base), K = [14, 13, 12], W = [246, 239, 228];   // dark to the page colour, light to warm white
-      return [tint(c, K, 0.85), tint(c, K, 0.62), tint(c, K, 0.12), c, tint(c, W, 0.3), tint(c, W, 0.55), tint(c, W, 0.8), W].map(toHex); };
-    for (const it of items) it.hexes = rampOf(it.base);
     const TOTAL = items.reduce((a, b) => a + b.m, 0);
     heatEl.setAttribute('aria-label', 'Product domains as panels, each sized by its share of products: ' + items.map((it) => `${it.d} ${((it.m / TOTAL) * 100).toFixed(1)}%`).join(', ') + '.');
-    let PX = 1.5;                                     // one art pixel, in CSS px: set in layout() to a whole number of screen pixels (about 1.5 CSS px), so every pixel on every panel is the same size
-    const SEAM = 4;                                 // gap between panels in art px (8 CSS px, the spacing system's small gap)
-    const CORNER = [2, 1];                          // rounded panel corners: art px cut from the first rows (about 7 CSS px)
-    const inPanel = (b, x, y) => { const dy = Math.min(y - b.y, b.y + b.h - 1 - y), dx = Math.min(x - b.x, b.x + b.w - 1 - x); return !(dy < CORNER.length && dx < CORNER[dy]); };
-    const fillPanel = (p, b, c) => { for (let y = b.y; y < b.y + b.h; y++) { const dy = Math.min(y - b.y, b.y + b.h - 1 - y), k = dy < CORNER.length ? CORNER[dy] : 0; p.rect(b.x + k, y, b.w - 2 * k, 1, c); } };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const BG = [14, 13, 12], INK = [236, 232, 225], WARM = [246, 239, 228];   // the map's ground and cream (--ink-900, --stone-100), and a warm white
+    const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const tint = (c, to, k) => c.map((v, n) => v + (to[n] - v) * k);
+    for (const it of items) { const c = hx(it.base); it.dot = tint(c, WARM, 0.18); it.rim = tint(c, WARM, 0.3).map(Math.round).join(','); }   // dots a touch lighter than the brand colour, so they hold on the dark ground; the outline lighter still
+    const SEAM = 8, RADIUS = 7, INSET = 5;            // CSS px: the gap between panels (the small gap), panel corners (--radius-sm), dots kept this far inside the hairline
+    const SPEED = 22, GAP = 200, CELL = 24;           // dashes: CSS px per second (the map's pace) and apart; the weather's grid
     const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const smooth = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = smooth(x - xi), yf = smooth(y - yi); const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; };
+    const inRR = (x, y, rx, ry, rw, rh, rad) => {
+      if (x < rx || y < ry || x > rx + rw || y > ry + rh) return false;
+      const cx = Math.max(rx + rad, Math.min(x, rx + rw - rad)), cy = Math.max(ry + rad, Math.min(y, ry + rh - rad));
+      return (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad;
+    };
+    const rrPath = (q, x, y, w, h, r) => { q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); };
     const squarify = (vals, x, y, w, h) => {
       const total = vals.reduce((a, b) => a + b, 0), areas = vals.map((v) => (v * w * h) / total), out = [];
       let rect = { x, y, w, h }, row = [], i = 0;
@@ -3107,48 +3113,42 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       return out;
     };
 
-    let blocks = [], wires = [], nodes = [], tip = null, frame = null, img = null, ctx = null, FW = 0, FH = 0, revealAt = null, art = null, JIT = null, DK = 1;
+    let W = 0, H = 0, dpr = 1, D = 1, NW = 0, CF = null, WASH = null, DOTS = null, blocks = [], wires = [], pts = null, PM = null, LINES = null, GLOW = null, g = null, img = null, buf = null, tip = null, revealAt = null;
+    const waves = [];                                 // rings that lift the dots round a seam where a dash just landed
     const layout = () => {
-      const W = heatEl.clientWidth;
-      if (!W) return false;
+      const w = heatEl.clientWidth;
+      if (!w) return false;
+      W = w; dpr = Math.min(2, devicePixelRatio || 1);
       const phone = W < 640;
-      const dpr = devicePixelRatio || 1;
-      DK = Math.min(3, dpr);                           // canvas pixels per CSS px: the screen's own pixels, also at 125% or 150% scaling
-      const C = Math.max(2, Math.round(1.5 * DK));     // an art pixel is a whole number of screen pixels, so none come out a pixel wider than the next
-      PX = C / DK;
-      FW = Math.floor(W / PX); FH = Math.floor((phone ? W * 1.7 : Math.min(620, W * 0.46)) / PX);
+      H = Math.round(phone ? W * 1.7 : Math.min(620, W * 0.46));
+      const GS = Math.max(3, Math.round(Math.min(4, Math.max(3, innerWidth / 400)) * dpr));   // the map's grid: dots 3–4 CSS px apart, one size on every panel
+      D = Math.max(1, Math.round(dpr * 0.9));
       heatEl.innerHTML = '';
       const cv = document.createElement('canvas');
-      cv.width = FW * C; cv.height = FH * C;
-      cv.style.width = FW * PX + 'px'; cv.style.height = FH * PX + 'px';
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
       cv.setAttribute('aria-hidden', 'true');
       heatEl.append(cv);
-      ctx = cv.getContext('2d');
-      frame = F.createFrame(FW, FH);
-      img = ctx.createImageData(cv.width, cv.height);
-      art = new Uint8ClampedArray(FW * FH * 4);
-      JIT = new Uint8Array(FW * FH * 2);
-      for (let i = 0; i < FW * FH; i++) { JIT[i * 2] = Math.floor(hash(i, 41) * 256); JIT[i * 2 + 1] = Math.floor(hash(i, 43) * 256); }
-      const rects = squarify(items.map((it) => it.m), 0, 0, FW + SEAM, FH + SEAM);   // the last seam falls outside, so outer panels sit flush
+      g = cv.getContext('2d');
+      img = g.createImageData(cv.width, cv.height); buf = new Uint32Array(img.data.buffer);
+      const rects = squarify(items.map((it) => it.m), 0, 0, W + SEAM, H + SEAM);   // the last seam falls outside, so outer panels sit flush
       blocks = rects.map((r, i) => {
         const it = items[i];
-        const x0 = Math.round(r.x), y0 = Math.round(r.y), x1 = Math.round(r.x + r.w) - SEAM, y1 = Math.round(r.y + r.h) - SEAM; // 4 art px (8 CSS px) seams: the bus
-        const ramp = it.hexes.map(F.hex);
-        const b = { ...it, i, x: x0, y: y0, w: x1 - x0, h: y1 - y0, ramp, led: F.mix(ramp[2], ramp[3], 0.45), off: hash(i, 3) * 9, rate: 0.6 + hash(i, 5) * 0.9 };
+        const x0 = Math.round(r.x), y0 = Math.round(r.y), x1 = Math.round(r.x + r.w) - SEAM, y1 = Math.round(r.y + r.h) - SEAM;
+        const b = { ...it, i, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
         // the label: name and share, set large like a market heat map and scaled to the panel
-        const wc = b.w * PX, hc = b.h * PX;
-        const fs = Math.max(13, Math.min(84, wc * 0.11, hc * 0.2));
+        const fs = Math.max(13, Math.min(84, b.w * 0.11, b.h * 0.2));
         const lab = document.createElement('div');
         lab.className = 'heat-label';
-        Object.assign(lab.style, { left: x0 * PX + 'px', top: y0 * PX + 'px', width: wc + 'px', height: hc + 'px' });
+        Object.assign(lab.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
         const share = ((it.m / TOTAL) * 100).toFixed(1) + '%';
-        if (wc >= 96 && hc >= 64) {
+        if (b.w >= 96 && b.h >= 64) {
           lab.innerHTML = `<span class="heat-name" style="font-size:${fs.toFixed(1)}px">${it.d}</span>` +
             `<span class="heat-count" style="font-size:${Math.max(12, fs * 0.36).toFixed(1)}px">${share}</span>`;
         } else {
           lab.classList.add('is-code');
-          const cfs = Math.min(13, (wc - 8) / (it.code.length * 0.68));   // the code fits its panel, even the narrow ones on a phone
-          lab.innerHTML = `<span class="heat-name" style="font-size:${cfs.toFixed(1)}px">${it.code}</span>` + (hc >= 52 ? `<span class="heat-count" style="font-size:${Math.min(12, cfs).toFixed(1)}px">${share}</span>` : '');
+          const cfs = Math.min(13, (b.w - 8) / (it.code.length * 0.68));   // the code fits its panel, even the narrow ones on a phone
+          lab.innerHTML = `<span class="heat-name" style="font-size:${cfs.toFixed(1)}px">${it.code}</span>` + (b.h >= 52 ? `<span class="heat-count" style="font-size:${Math.min(12, cfs).toFixed(1)}px">${share}</span>` : '');
           b.small = true;
           b.tip = `<b>${it.d}</b><span>${share} share</span>`;
         }
@@ -3160,212 +3160,136 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       tip.className = 'heat-tip';
       tip.setAttribute('role', 'tooltip');
       heatEl.append(tip);
-      // the bus: every seam between panels is a wire; a panel owns the wire along its top and its left
+      // the dots: one grid over the whole floor plan, so every panel's dots line up with the next one's; they run on under the titles
+      const o = Math.floor(GS / 2), list = [], meta = [];
+      for (const b of blocks) {
+        for (let y = o + Math.max(0, Math.ceil((b.y * dpr - o) / GS)) * GS; y < (b.y + b.h) * dpr; y += GS) {
+          for (let x = o + Math.max(0, Math.ceil((b.x * dpr - o) / GS)) * GS; x < (b.x + b.w) * dpr; x += GS) {
+            const X = x / dpr, Y = y / dpr;
+            if (!inRR(X, Y, b.x + INSET, b.y + INSET, b.w - 2 * INSET, b.h - 2 * INSET, RADIUS - 2)) continue;
+            list.push(x, y); meta.push(b.i, X, Y);
+          }
+        }
+      }
+      pts = Int32Array.from(list); PM = Float32Array.from(meta);
+      NW = Math.ceil(W / CELL) + 2; CF = new Float32Array(NW * (Math.ceil(H / CELL) + 2));
+      // the seams: a wire down the middle of each; a panel owns the one along its top and the one along its left
       wires = [];
-      const seg = (owner, pts, k) => wires.push({ owner, pts, per: (owner.current ? 2.6 : 4.5) + hash(owner.i, k) * 4, off: hash(owner.i, k + 1) * 10, flip: hash(owner.i, k + 2) > 0.5, last: 0 });
+      const wire = (b, ax, ay, bx, by, k) => { const P = hash(b.i, k) > 0.5 ? [[bx, by], [ax, ay]] : [[ax, ay], [bx, by]]; wires.push({ P, L: Math.hypot(bx - ax, by - ay), off: hash(b.i, k + 1) * 1000, seed: b.i * 7 + k }); };
       for (const b of blocks) {
-        // a wire runs down the middle of each seam (packets are 2 px wide, so it sits 1 px off the seam's centre line)
-        const mid = SEAM / 2 + 1;
-        if (b.y > 0) { const pts = []; for (let x = Math.max(0, b.x - mid); x <= Math.min(FW - 2, b.x + b.w + SEAM - mid); x++) pts.push([x, b.y - mid]); seg(b, pts, 11); }
-        if (b.x > 0) { const pts = []; for (let y = Math.max(0, b.y - mid); y <= Math.min(FH - 2, b.y + b.h + SEAM - mid); y++) pts.push([b.x - mid, y]); seg(b, pts, 21); }
+        const m = SEAM / 2;
+        if (b.y > 0) wire(b, Math.max(0, b.x - m), b.y - m, Math.min(W, b.x + b.w + m), b.y - m, 11);
+        if (b.x > 0) wire(b, b.x - m, Math.max(0, b.y - m), b.x - m, Math.min(H, b.y + b.h + m), 21);
       }
-      // junctions where wires meet or end
-      const seen = new Set();
-      nodes = [];
-      for (const w of wires) for (const q of [w.pts[0], w.pts[w.pts.length - 1]]) { const key = q[0] + ',' + q[1]; if (!seen.has(key)) { seen.add(key); nodes.push({ x: q[0], y: q[1], hit: -9, ramp: w.owner.ramp }); } }
-      for (const b of blocks) { b.waves = []; b.traces = []; b.nx = Math.ceil((b.w - 2) / 2); b.ny = Math.ceil((b.h - 2) / 2); b.maxTraces = Math.min(20, Math.max(1, Math.round(b.nx * b.ny / 650 * (b.nx * b.ny > 6000 ? 1.5 : 1)))); /* the big panels carry a few more */ b.nextSpark = 0; }
-      // keep the flicker off the text: each label's text box, in art pixels
-      const cr = heatEl.getBoundingClientRect();
-      for (const b of blocks) {
-        const kids = [...b.lab.children].map((n) => n.getBoundingClientRect());
-        const l = Math.min(...kids.map((r) => r.left)), t = Math.min(...kids.map((r) => r.top)), rr = Math.max(...kids.map((r) => r.right)), bb = Math.max(...kids.map((r) => r.bottom));
-        b.mask = { x0: (l - cr.left) / PX - 3, y0: (t - cr.top) / PX - 2, x1: (rr - cr.left) / PX + 3, y1: (bb - cr.top) / PX + 2 };
-      }
+      // the hairlines never change: drawn once here, stamped over the dots every frame
+      LINES = document.createElement('canvas'); LINES.width = cv.width; LINES.height = cv.height;
+      { const q = LINES.getContext('2d'); q.lineWidth = dpr;
+        q.strokeStyle = `rgba(${INK},0.08)`; q.beginPath();                    // the seam wires, as faint as the map's mesh
+        for (const w of wires) { const [[ax, ay], [bx, by]] = w.P, h = ay === by; q.moveTo((ax + (h ? 0 : 0.5)) * dpr, (ay + (h ? 0.5 : 0)) * dpr); q.lineTo((bx + (h ? 0 : 0.5)) * dpr, (by + (h ? 0.5 : 0)) * dpr); }
+        q.stroke();
+        for (const b of blocks) {                                               // the outlines, in the domain's colour: the current domains brighter, like the worked borders
+          q.strokeStyle = `rgba(${b.rim},${b.current ? 0.95 : 0.6})`; q.beginPath();
+          rrPath(q, (b.x + 0.5) * dpr, (b.y + 0.5) * dpr, (b.w - 1) * dpr, (b.h - 1) * dpr, RADIUS * dpr); q.stroke();
+        } }
+      // under the dots, each panel carries a faint wash of its colour, so it still reads as that colour from across the room
+      WASH = document.createElement('canvas'); WASH.width = cv.width; WASH.height = cv.height;
+      { const q = WASH.getContext('2d');
+        for (const b of blocks) { q.fillStyle = `rgba(${b.dot.map(Math.round)},${b.current ? 0.14 : 0.1})`; q.beginPath(); rrPath(q, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, RADIUS * dpr); q.fill(); } }
+      DOTS = document.createElement('canvas'); DOTS.width = cv.width; DOTS.height = cv.height;
+      GLOW = document.createElement('canvas'); GLOW.width = GLOW.height = Math.max(2, Math.round(14 * dpr));
+      { const q = GLOW.getContext('2d'), r = GLOW.width / 2, gr = q.createRadialGradient(r, r, 0, r, r, r);
+        for (let i = 0; i <= 16; i++) { const u = i / 16; gr.addColorStop(u, `rgba(${INK},${(0.16 * Math.exp(-((u * 3) ** 2))).toFixed(4)})`); }   // a gaussian falloff: faint, with no edge to it
+        q.fillStyle = gr; q.fillRect(0, 0, GLOW.width, GLOW.height); }
       return true;
     };
 
-    // ---- each frame: panels boot pixel by pixel; packets run the bus between them and land as circuit traces;
-    // LEDs breathe in tones of their own colour ----
-    const BUS = F.hex('#1c1a18'), NODE = F.hex('#2a2826'), SPEED = 120;  // packet speed in art px per second
-    const STAR = ['#f6efe4', '#ece8e1', '#b9b4a9', '#6c6861'].map(F.hex);   // the map's warm whites
-    const star = (p, x, y, len) => {                                        // the map's four-point star: a white core, arms that fade to their tips
-      for (let q = 1; q <= len; q++) { const c = STAR[Math.min(3, q - 1)]; p.put(x + q, y, c); p.put(x - q, y, c); p.put(x, y + q, c); p.put(x, y - q, c); }
-      p.put(x, y, STAR[0]); p.put(x + 1, y + 1, STAR[2]); p.put(x - 1, y + 1, STAR[2]); p.put(x + 1, y - 1, STAR[2]); p.put(x - 1, y - 1, STAR[2]);
-    };
-    const WARM = F.hex('#f6efe4');
-    // a circuit trace: from where the packet landed, a signal runs into the panel along the LED grid in straight runs
-    // with right-angle turns, like a track on a board, and ends on a via that flashes
-    const TRACE_SPEED = 26, TAIL = 20, LINGER = 2.4, FADE = 14;       // LEDs per second, lit LEDs behind the head, seconds a track stays lit, art px of fade before the title
-    // a circuit trace: from where it starts on the panel's edge to its title, in straight runs with right-angle turns
-    // and the odd jog aside, like a track on a board; it dithers away as it reaches the title
-    const trace = (b, ex, ey, t0) => {
-      const clampX = (v) => Math.max(0, Math.min(b.nx - 1, v)), clampY = (v) => Math.max(0, Math.min(b.ny - 1, v));
-      let lx = clampX(Math.round((ex - b.x - 1) / 2)), ly = clampY(Math.round((ey - b.y - 1) / 2));
-      const seed = Math.floor(t0 * 997) + b.i * 131 + lx * 7 + ly * 13;
-      // the title's box on the LED grid, and a destination on its rim
-      const m = b.mask, X0 = clampX(Math.floor((m.x0 - b.x - 1) / 2)), X1 = clampX(Math.ceil((m.x1 - b.x - 1) / 2)), Y0 = clampY(Math.floor((m.y0 - b.y - 1) / 2)), Y1 = clampY(Math.ceil((m.y1 - b.y - 1) / 2));
-      const tx = clampX(Math.round((b.w / 2 - 1) / 2)), ty = clampY(Math.round((b.h / 2 - 1) / 2));   // every trace heads for the panel's centre (it ends where it meets the title)
-      const near = (x, y) => x >= X0 - 1 && x <= X1 + 1 && y >= Y0 - 1 && y <= Y1 + 1;
-      const pts = [[lx, ly]];
-      // come in square to the edge it started on, two LEDs deep, then keep that far from every edge: a trace never runs along
-      // the rim (where it would sit beside the panel's lit edge and read as a thicker line)
-      const MX = b.nx >= 7 ? 2 : b.nx >= 4 ? 1 : 0, MY = b.ny >= 7 ? 2 : b.ny >= 4 ? 1 : 0;
-      const inX = (v) => Math.max(MX, Math.min(b.nx - 1 - MX, v)), inY = (v) => Math.max(MY, Math.min(b.ny - 1 - MY, v));
-      let axis = lx <= MX || lx >= b.nx - 1 - MX ? 0 : 1, k = 0;
-      while (axis === 0 ? lx !== inX(lx) : ly !== inY(ly)) { if (axis === 0) lx += lx < MX ? 1 : -1; else ly += ly < MY ? 1 : -1; pts.push([lx, ly]); }
-      for (let n = 0; n < 1 + Math.floor(hash(seed, 4) * 3); n++) { const nx2 = axis === 0 ? inX(lx + Math.sign(tx - lx || 1)) : lx, ny2 = axis === 1 ? inY(ly + Math.sign(ty - ly || 1)) : ly; if (nx2 === lx && ny2 === ly) break; lx = nx2; ly = ny2; pts.push([lx, ly]); }   // a little further in
-      lx = inX(lx); ly = inY(ly);
-      axis = 1 - axis;
-      while (!near(lx, ly) && !(lx === tx && ly === ty) && pts.length < 400 && k < 60) {
-        k++;
-        const ddx = tx - lx, ddy = ty - ly;
-        if (axis === 0 && ddx === 0) axis = 1; else if (axis === 1 && ddy === 0) axis = 0;
-        const d = axis === 0 ? ddx : ddy, dir = Math.sign(d);
-        let len = Math.min(Math.abs(d), 2 + Math.floor(hash(seed, 10 + k) * Math.max(3, Math.abs(d) * 0.7)));
-        if (hash(seed, 30 + k) < 0.18 && pts.length > 4) {                // a jog aside, then back on course
-          const side = hash(seed, 50 + k) < 0.5 ? -1 : 1, jog = 1 + Math.floor(hash(seed, 70 + k) * 3);
-          for (let n = 0; n < jog; n++) { const ox = lx, oy = ly; if (axis === 0) ly = inY(ly + side); else lx = inX(lx + side); if (ox === lx && oy === ly) break; pts.push([lx, ly]); if (near(lx, ly)) break; }
-        }
-        for (let n = 0; n < len && !near(lx, ly); n++) { const ox = lx, oy = ly; if (axis === 0) lx = inX(lx + dir); else ly = inY(ly + dir); if (ox === lx && oy === ly) break; pts.push([lx, ly]); }
-        axis = 1 - axis;
-      }
-      return { pts: pts.map(([x, y]) => [b.x + 1 + x * 2, b.y + 1 + y * 2]), t0 };
-    };
+    // ---- each frame: the dots come up in a soft sweep, then breathe; dashes run the seams and land as rings ----
     const render = (t) => {
-      if (!frame) return;
-      F.clearFrame(frame);
-      const p = F.painterFor(frame);
-      const since = revealAt === null ? -1 : t - revealAt, live = since > 1.6;
-      // packets: one at a time on each wire; when it reaches the end it lights the junction and runs a circuit trace into its panel
-      if (live) for (const w of wires) {
-        const n = w.pts.length, travel = n / SPEED, local = (t + w.off) % w.per;
-        if (local < travel) {
-          const head = Math.floor((local / travel) * n), r = w.owner.ramp;
-          for (let j = 0; j < 18; j++) {
-            const k = head - j;
-            if (k < 0) break;
-            const [x, y] = w.pts[w.flip ? n - 1 - k : k];
-            const a = j < 4 ? 1 : 1 - (j - 4) / 14;
-            p.put(x, y, j < 3 ? STAR[1] : j < 8 ? STAR[2] : STAR[3], a);
-          }
-          const [hx, hy] = w.pts[w.flip ? n - 1 - head : head];
-          star(p, hx, hy, 4);                                               // the packet: a four-point star, like the map's
-        } else if (w.last < travel) {
-          const end = w.flip ? w.pts[0] : w.pts[n - 1], o = w.owner;
-          const node = nodes.find((q) => q.x === end[0] && q.y === end[1]);
-          if (node) { node.hit = t; node.ramp = o.ramp; }
-          o.traces.push(trace(o, end[0], end[1], t));
-          if (o.traces.length > o.maxTraces) o.traces.shift();
+      if (!buf) return;
+      const since = revealAt === null ? -1 : t - revealAt, live = !reduced && since > 1.2;
+      buf.fill(0);
+      for (let i = waves.length - 1; i >= 0; i--) if (t - waves[i].t0 > 1.6) waves.splice(i, 1);
+      for (let i = 0; i < CF.length; i++) { const x = i % NW, y = (i - x) / NW; CF[i] = vnoise((x * CELL - t * 6) / 150, y * CELL / 80); }   // the weather, drifting east
+      const Wd = img.width, Hd = img.height;
+      for (let i = 0, j = 0; i < pts.length; i += 2, j += 3) {
+        const b = blocks[PM[j]], X = PM[j + 1], Y = PM[j + 2];
+        const rv = since < 0 ? 0 : smooth((since - b.i * 0.05 - (Y - b.y) / b.h * 0.5) / 0.6);   // big panels first, each from its top down
+        if (rv <= 0) continue;
+        const qx = X / CELL, qy = Y / CELL, x0 = qx | 0, y0 = qy | 0, ax = qx - x0, ay = qy - y0, q = y0 * NW + x0;
+        const c = (CF[q] * (1 - ax) + CF[q + 1] * ax) * (1 - ay) + (CF[q + NW] * (1 - ax) + CF[q + NW + 1] * ax) * ay;
+        const a = b.current ? 1 : 0.8, C = b.dot;                              // the current domains at full strength, like the map's worked countries
+        let r = BG[0] + (C[0] - BG[0]) * a, gg = BG[1] + (C[1] - BG[1]) * a, bb = BG[2] + (C[2] - BG[2]) * a;
+        const lift = (b.current ? 0.2 * (0.5 + 0.5 * Math.sin(t * 1.8 - X * 0.012 + Y * 0.006)) : 0) + (c < 0.5 ? 0 : c > 0.8 ? 1 : (c - 0.5) / 0.3) * 0.14;   // a slow pulse running across them, and the weather: both lift the dots toward warm white
+        r += (WARM[0] - r) * lift; gg += (WARM[1] - gg) * lift; bb += (WARM[2] - bb) * lift;
+        for (let n = 0; n < waves.length; n++) {                               // an arrival: a ring runs out, lifting the dots it passes
+          const w = waves[n], age = (t - w.t0) / 1.6, rad = 8 + age * 70, dx = X - w.x, dy = Y - w.y;
+          if (Math.abs(dx) > rad + 6 || Math.abs(dy) > rad + 6) continue;
+          const e = Math.abs(Math.sqrt(dx * dx + dy * dy) - rad);
+          if (e < 6) { const f = (1 - age) ** 1.2 * 0.6 * (1 - e / 6); r += (INK[0] - r) * f; gg += (INK[1] - gg) * f; bb += (INK[2] - bb) * f; }   // toward cream, like the map's rings
         }
-        w.last = local;
+        const p = (((rv * 255 + 0.5) | 0) << 24) | ((bb + 0.5) << 16) | ((gg + 0.5) << 8) | (r + 0.5);
+        const x = pts[i], y = pts[i + 1];
+        for (let v = 0; v < D; v++) for (let u = 0; u < D; u++) { const XX = x + u, YY = y + v; if (XX < Wd && YY < Hd) buf[YY * Wd + XX] = p; }
       }
-      // junctions: dim pads that flash in the colour of the packet that just arrived
-      for (const q of nodes) {
-        const a = t - q.hit;
-        p.rect(q.x - 1, q.y - 1, 3, 3, a < 0.35 ? STAR[a < 0.12 ? 0 : 2] : NODE);
+      DOTS.getContext('2d').putImageData(img, 0, 0);
+      g.clearRect(0, 0, Wd, Hd);
+      g.globalAlpha = since < 0 ? 0 : smooth(since / 0.8);
+      g.drawImage(WASH, 0, 0);
+      g.globalAlpha = 1;
+      g.drawImage(DOTS, 0, 0);
+      g.globalAlpha = since < 0 ? 0 : smooth(since / 0.8);
+      g.drawImage(LINES, 0, 0);
+      g.globalAlpha = 1;
+      for (const b of blocks) b.lab.classList.toggle('is-on', since - b.i * 0.05 > 0.4);
+      if (!live) return;
+      // dashes: a few tiny ones marching along each seam wire on a faint glow, fading in and out at its ends
+      const DL = 2 * dpr;
+      g.save();
+      for (const w of wires) {
+        const pos = t * SPEED + w.off, [[ax, ay], [bx, by]] = w.P, tx = (bx - ax) / w.L, ty = (by - ay) / w.L;
+        for (let s = pos % GAP; s < w.L; s += GAP) {
+          const X = (ax + tx * s) * dpr, Y = (ay + ty * s) * dpr;
+          g.globalAlpha = Math.max(0, Math.min(1, s / 24, (w.L - s) / 24, (since - 1.2) / 0.6));
+          g.globalCompositeOperation = 'lighter'; g.drawImage(GLOW, X - GLOW.width / 2, Y - GLOW.height / 2);
+          g.globalCompositeOperation = 'source-over'; g.strokeStyle = `rgba(${INK},1)`; g.lineWidth = 1.25 * dpr; g.lineCap = 'butt';
+          g.beginPath(); g.moveTo(X - tx * DL, Y - ty * DL); g.lineTo(X + tx * DL, Y + ty * DL); g.stroke();
+        }
+        // a dash reaching the wire's end: now and then a ring runs out from there through the dots around it
+        const beat = Math.floor((pos - w.L) / GAP);
+        if (w.landed === undefined) w.landed = beat;
+        if (beat > w.landed) { w.landed = beat; if (hash(w.seed, beat) < 0.4) waves.push({ x: bx, y: by, t0: t }); }
       }
-      for (const b of blocks) {
-        const r = b.ramp, start = b.i * 0.07;                              // big panels boot first
-        const boot = Math.max(0, Math.min(1, (since - start) / 0.9));
-        fillPanel(p, b, boot > 0 ? r[2] : r[0]);
-        if (boot > 0) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {   // the rim: every edge cell a step lighter, like the active countries' borders
-          if (!inPanel(b, x, y)) continue;
-          if (y === b.y || x === b.x || y === b.y + b.h - 1 || x === b.x + b.w - 1 || !inPanel(b, x, y - 1) || !inPanel(b, x - 1, y) || !inPanel(b, x, y + 1) || !inPanel(b, x + 1, y)) p.put(x, y, r[4], 1);
-        }
-        const slot = Math.floor(t * b.rate * (b.current ? 1.6 : 1));
-        const m = b.mask;
-        b.traces = b.traces.filter((q) => q.pts.length > 2 && (t - q.t0) * TRACE_SPEED < q.pts.length + TAIL + LINGER * TRACE_SPEED);
-        if (live && t > b.nextSpark && b.traces.length < b.maxTraces && b.nx > 3 && b.ny > 3) {   // the panel's own activity: a trace from a random point on its top or left edge
-          const k = Math.floor(t * 13) + b.i * 71, side = Math.floor(hash(k, 3) * 4), u = hash(k, 4);   // any of the four edges
-          const ex = side === 0 || side === 2 ? b.x + 1 + u * (b.w - 3) : side === 1 ? b.x : b.x + b.w - 1;
-          const ey = side === 1 || side === 3 ? b.y + 1 + u * (b.h - 3) : side === 0 ? b.y : b.y + b.h - 1;
-          b.traces.push(trace(b, ex, ey, t));
-          b.nextSpark = t + ((b.current ? 0.35 : 0.6) + hash(k, 6) * 1.2) * Math.max(0.4, 4 / b.maxTraces) * (b.maxTraces < 2 ? 2.2 : 1);   // small panels stay calm
-        }
-        for (let y = b.y + 1; y < b.y + b.h - 1; y += 2) for (let x = b.x + 1; x < b.x + b.w - 1; x += 2) {
-          if (!inPanel(b, x, y)) continue;
-          const k = x * 7919 + y;
-          if (boot < 1 && hash(k, 77) > boot) continue;                    // still booting: this LED isn't on yet
-          let c = b.led;
-          if (boot === 1 && !(x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1)) {
-            // activity: a few LEDs step up a tone or two, a few drop out; never brighter than the colour's own light tones
-            if (b.nx * b.ny > 2500) {                                     // big panels: server lights, each LED on its own clock, so single lights blink rather than the whole panel shimmering
-              const h = hash(k, Math.floor(t * b.rate * 1.3 + hash(k, 9) * 50));
-              if (h > 0.982) c = h > 0.994 ? r[5] : r[4];               // lights only come on; none go dark
-            } else {
-              const h = hash(k, slot);
-              if (h > (b.current ? 0.95 : 0.975)) c = h > 0.993 ? r[4] : r[3];
-              else if (h < 0.05) c = r[2];
-            }
-          }
-          p.put(x, y, c, 1);
-        }
-        // circuit traces, drawn as a continuous track over the LEDs: a bright head and a cooling tail, dithering away near the title
-        const free = (x, y) => !(x > m.x0 && x < m.x1 && y > m.y0 && y < m.y1) && inPanel(b, Math.floor(x), Math.floor(y));
-        const vis = (x, y) => { const dx = Math.max(m.x0 - x, 0, x - m.x1), dy = Math.max(m.y0 - y, 0, y - m.y1); return Math.min(1, Math.hypot(dx, dy) / FADE); };
-        for (const q of b.traces) {
-          const head = Math.floor((t - q.t0) * TRACE_SPEED), n = q.pts.length;
-          for (let i = Math.max(0, head - TAIL - Math.ceil(LINGER * TRACE_SPEED)); i < Math.min(n, head - TAIL + 1); i++) {   // the track stays faintly lit, then dithers away
-            const a = 1 - (head - TAIL - i) / (LINGER * TRACE_SPEED), [x, y] = q.pts[i];
-            if (a <= 0) continue;
-            if (free(x, y)) p.put(x, y, r[4], a * 0.85 * vis(x, y));
-            if (i > 0) { const [px, py] = q.pts[i - 1], mx = (x + px) / 2, my = (y + py) / 2; if (free(mx, my)) p.put(mx, my, r[4], a * 0.85 * vis(mx, my)); }
-          }
-          for (let j = TAIL - 1; j >= 0; j--) {
-            const i = head - j;
-            if (i < 0 || i >= n) continue;
-            const [x, y] = q.pts[i], c = j < 1 ? STAR[0] : j < 4 ? r[6] : r[5];
-            if (free(x, y)) p.put(x, y, c, vis(x, y));
-            if (i > 0) { const [px, py] = q.pts[i - 1], mx = (x + px) / 2, my = (y + py) / 2; if (free(mx, my)) p.put(mx, my, j < 4 ? r[5] : r[4], vis(mx, my)); }
-          }
-        }
-        if (boot > 0 && boot < 1) p.rect(b.x + CORNER[0], b.y, b.w - 2 * CORNER[0], 1, r[5]);           // the boot line runs along the panel's top edge
-        b.lab.classList.toggle('is-on', boot >= 0.6);
-      }
-      F.composite(frame, art, null);
-      const d = img.data, CW = img.width, CH = img.height, C = Math.round(PX * DK), DOT = Math.max(1, Math.round(DK));   // every 1.5 CSS px art cell: solid in its colour, with one 1 CSS px dot a step lighter at a seeded spot
-      d.fill(0);
-      for (let i = 0; i < FW * FH; i++) {
-        const k = i * 4;
-        if (art[k + 3] < 24) continue;
-        const ax = i % FW, ay = (i - ax) / FW, cx0 = Math.round(ax * C), cy0 = Math.round(ay * C), cx1 = Math.min(CW, Math.round((ax + 1) * C)), cy1 = Math.min(CH, Math.round((ay + 1) * C));
-        const x0 = cx0 + Math.floor(JIT[i * 2] / 256 * Math.max(1, cx1 - cx0 - DOT + 1)), y0 = cy0 + Math.floor(JIT[i * 2 + 1] / 256 * Math.max(1, cy1 - cy0 - DOT + 1));
-        const DIM = 0.92, cr = art[k] * DIM, cg = art[k + 1] * DIM, cb = art[k + 2] * DIM;   // the whole floor plan 8% darker
-        for (let v = cy0; v < cy1; v++) for (let u = cx0; u < cx1; u++) { const q = (v * CW + u) * 4; d[q] = cr; d[q + 1] = cg; d[q + 2] = cb; d[q + 3] = 255; }   // the cell, solid
-        const lr = cr + (246 - cr) * 0.22, lg = cg + (239 - cg) * 0.22, lb = cb + (228 - cb) * 0.22;                                          // its dot, a step lighter
-        for (let v = 0; v < DOT; v++) for (let u = 0; u < DOT; u++) { if (x0 + u >= CW || y0 + v >= CH) continue; const q = ((y0 + v) * CW + x0 + u) * 4; d[q] = lr; d[q + 1] = lg; d[q + 2] = lb; }
-      }
-      ctx.putImageData(img, 0, 0);
+      g.restore();
     };
 
-    // ---- small panels show a code; pointing at one (or tapping it) shows its name and numbers ----
+    // ---- small panels show a code; pointing at one (or tapping it) shows its name and share ----
     const showTip = (e) => {
       if (!tip) return;
-      const cr = heatEl.getBoundingClientRect(), x = (e.clientX - cr.left) / PX, y = (e.clientY - cr.top) / PX;
+      const cr = heatEl.getBoundingClientRect(), x = e.clientX - cr.left, y = e.clientY - cr.top;
       const b = blocks.find((q) => q.small && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
       if (!b) { tip.classList.remove('is-on'); return; }
       tip.innerHTML = b.tip;
-      tip.style.setProperty('--c', b.hexes[4]);
+      tip.style.setProperty('--c', `rgb(${b.rim})`);
       const tw = tip.offsetWidth, th = tip.offsetHeight;
-      tip.style.left = Math.max(0, Math.min(cr.width - tw, e.clientX - cr.left - tw / 2)) + 'px';
-      tip.style.top = Math.max(0, e.clientY - cr.top - th - 14) + 'px';
+      tip.style.left = Math.max(0, Math.min(cr.width - tw, x - tw / 2)) + 'px';
+      tip.style.top = Math.max(0, y - th - 14) + 'px';
       tip.classList.add('is-on');
     };
     heatEl.addEventListener('pointermove', showTip);
     heatEl.addEventListener('pointerdown', showTip);
     heatEl.addEventListener('pointerleave', () => tip && tip.classList.remove('is-on'));
 
-    const draw = () => { if (layout()) render(performance.now() / 1000); };
+    // ---- run only while on screen (30 fps); reduced motion holds the first, fully drawn frame ----
+    const draw = () => { if (layout()) render(reduced ? 0 : performance.now() / 1000); };
     let onScreen = false, raf = 0, lastT = 0;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) revealAt = -1e9;
+    if (reduced) revealAt = -1e9;
     const loop = (now) => {
       raf = 0;
-      if (!onScreen || still) return;
-      if (now - lastT > 1000 / 24) { lastT = now; render(now / 1000); }
+      if (!onScreen || reduced) return;
+      if (now - lastT > 1000 / 30) { lastT = now; render(now / 1000); }
       raf = requestAnimationFrame(loop);
     };
-    const kick = () => { if (!raf && onScreen && !still) raf = requestAnimationFrame(loop); };
+    const kick = () => { if (!raf && onScreen && !reduced) raf = requestAnimationFrame(loop); };
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
       if (onScreen && revealAt === null) revealAt = performance.now() / 1000;
@@ -3375,7 +3299,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     draw();
     let bt;
     // a narrower window relays the panels at once (a canvas left at the old width would push past the screen); wider ones settle first
-    addEventListener('resize', () => { clearTimeout(bt); if (heatEl.clientWidth < FW * PX) draw(); else bt = setTimeout(draw, 120); });
+    addEventListener('resize', () => { clearTimeout(bt); if (heatEl.clientWidth < W) draw(); else bt = setTimeout(draw, 120); });
     addEventListener('viewchange', (e) => { if (e.detail.id === 'about') requestAnimationFrame(() => { draw(); kick(); }); });
     (document.fonts?.ready || Promise.resolve()).then(draw);
   }
