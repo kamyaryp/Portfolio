@@ -684,11 +684,11 @@ body { overflow-x: clip; }
 .heat canvas { display: block; }
 .heat-card { padding: 0; }
 .heat-card__body { padding: var(--pad-card); }
-.heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; text-shadow: 0 1px 0 var(--panel-shade); }
+.heat-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 10px; text-align: center; pointer-events: none; transition: opacity 400ms ease; color: var(--bg); }   /* one text colour on every panel; the panel colours are chosen to carry it at WCAG AA */
 .js .heat-label { opacity: 0; }
 .js .heat-label.is-on { opacity: 1; }
-.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: none; color: var(--fg); text-wrap: balance; }
-.heat-count { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.4em 0.6em; font-family: var(--font-mono); color: var(--on-panel-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.heat-name { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; text-transform: none; color: inherit; text-wrap: balance; }
+.heat-count { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.4em 0.6em; font-family: var(--font-mono); color: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .heat-count em { font-style: normal; font-family: var(--font-body); font-weight: 500; font-size: max(0.75rem, 0.72em); padding: 0.15em 0.6em 0.2em; border: 1px solid var(--on-panel-line); }
 .heat-share { margin-top: 0.6em; font-family: var(--font-mono); color: var(--on-panel-3); white-space: nowrap; }
 .heat-label.is-code { gap: 2px; padding: 6px; }
@@ -3047,22 +3047,22 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     (document.fonts?.ready || Promise.resolve()).then(draw);
   }
   // ---- Domains as a heat map, drawn in the map's language: one panel per domain, its area = its share of products. Each panel is a field of
-  // fine dots on the map's even grid inside a hairline outline, both in the domain's own colour (commerce takes Digikala's red, crypto & Web3
-  // AbanTether's blue, the rest just as saturated, spread round the wheel); the domains I work in now are brighter, with the slow pulse of the
-  // map's worked countries; a faint weather drifts across. Tiny dashes run the seams between panels on a faint glow, and where one
+  // fine dots on the map's even grid over the domain's own colour at full strength, inside a hairline outline (commerce takes Digikala's red,
+  // crypto & Web3 AbanTether's blue, the rest just as saturated, spread round the wheel); the domains I work in now have a cream outline and
+  // the slow pulse of the map's worked countries; a faint weather drifts across. Tiny dashes run the seams between panels on a faint glow, and where one
   // lands a ring runs out through the dots ----
   const heatEl = document.getElementById('bubbles');
   if (heatEl && DOMAINS_VIEW === 'heat') {
     heatEl.className = 'heat';
     const items = [
-      { d: 'E-Commerce', code: 'COM', m: 33, base: '#ED1B34', current: true },
-      { d: 'Blockchain', code: 'WEB3', m: 32, base: '#2E46DE' },
+      { d: 'E-Commerce', code: 'COM', m: 33, base: '#FE1B38', current: true },
+      { d: 'Blockchain', code: 'WEB3', m: 32, base: '#5B80FE' },
       { d: 'UI Assets', code: 'KIT', m: 6, base: '#FF9900', current: true },
       { d: 'Landing Pages', code: 'LP', m: 6, base: '#0FBD60' },
-      { d: 'AI', code: 'AI', m: 97 / 19, base: '#624CF0' },          // set so AI's share reads 5%
+      { d: 'AI', code: 'AI', m: 97 / 19, base: '#8F78FF' },          // set so AI's share reads 5%
       { d: 'SAAS, CRM & Cloud', code: 'SAAS', m: 5, base: '#00B2D6' },
       { d: 'System Design', code: 'SYS', m: 4, base: '#09AE8D' },
-      { d: 'VOD', code: 'VOD', m: 3, base: '#9A39EF' },
+      { d: 'VOD', code: 'VOD', m: 3, base: '#B561FF' },
       { d: 'Insurtech', code: 'INS', m: 2, base: '#83C610' },
       { d: 'Game Design', code: 'GAME', m: 2, base: '#FF5314' },
       { d: 'Travel booking', code: 'TRV', m: 1, base: '#0D93F2' },
@@ -3076,7 +3076,10 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     const BG = [14, 13, 12], INK = [236, 232, 225], WARM = [246, 239, 228];   // the map's ground and cream (--ink-900, --stone-100), and a warm white
     const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
     const tint = (c, to, k) => c.map((v, n) => v + (to[n] - v) * k);
-    for (const it of items) { const c = hx(it.base); it.dot = tint(c, WARM, 0.18); it.rim = tint(c, WARM, 0.3).map(Math.round).join(','); }   // dots a touch lighter than the brand colour, so they hold on the dark ground; the outline lighter still
+    // one text colour on every panel: the page's near-black (.heat-label). So every colour above is bright enough to carry it at WCAG AA, 4.5:1
+    // or more (red, blue and the violets are lighter tones of the brand colours for that): keep to it when adding or changing one. The dots, and all
+    // that lights them (pulse, weather, rings), are lighter still, so where they run under a title they only add contrast
+    for (const it of items) { it.fill = hx(it.base); it.dot = tint(it.fill, WARM, 0.42); it.rim = tint(it.fill, WARM, 0.35).map(Math.round).join(','); }
     const SEAM = 8, RADIUS = 7, INSET = 5;            // CSS px: the gap between panels (the small gap), panel corners (--radius-sm), dots kept this far inside the hairline
     const SPEED = 22, GAP = 200, CELL = 24;           // dashes: CSS px per second (the map's pace) and apart; the weather's grid
     const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -3187,14 +3190,14 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
         q.strokeStyle = `rgba(${INK},0.08)`; q.beginPath();                    // the seam wires, as faint as the map's mesh
         for (const w of wires) { const [[ax, ay], [bx, by]] = w.P, h = ay === by; q.moveTo((ax + (h ? 0 : 0.5)) * dpr, (ay + (h ? 0.5 : 0)) * dpr); q.lineTo((bx + (h ? 0 : 0.5)) * dpr, (by + (h ? 0.5 : 0)) * dpr); }
         q.stroke();
-        for (const b of blocks) {                                               // the outlines, in the domain's colour: the current domains brighter, like the worked borders
-          q.strokeStyle = `rgba(${b.rim},${b.current ? 0.95 : 0.6})`; q.beginPath();
+        for (const b of blocks) {                                               // the outlines: a lighter tone of the panel; the current domains in cream, like the worked borders
+          q.strokeStyle = b.current ? `rgb(${INK})` : `rgb(${b.rim})`; q.beginPath();
           rrPath(q, (b.x + 0.5) * dpr, (b.y + 0.5) * dpr, (b.w - 1) * dpr, (b.h - 1) * dpr, RADIUS * dpr); q.stroke();
         } }
-      // under the dots, each panel carries a faint wash of its colour, so it still reads as that colour from across the room
+      // under the dots, each panel is filled solid with its colour
       WASH = document.createElement('canvas'); WASH.width = cv.width; WASH.height = cv.height;
       { const q = WASH.getContext('2d');
-        for (const b of blocks) { q.fillStyle = `rgba(${b.dot.map(Math.round)},${b.current ? 0.14 : 0.1})`; q.beginPath(); rrPath(q, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, RADIUS * dpr); q.fill(); } }
+        for (const b of blocks) { q.fillStyle = `rgb(${b.fill.map(Math.round)})`; q.beginPath(); rrPath(q, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, RADIUS * dpr); q.fill(); } }
       DOTS = document.createElement('canvas'); DOTS.width = cv.width; DOTS.height = cv.height;
       GLOW = document.createElement('canvas'); GLOW.width = GLOW.height = Math.max(2, Math.round(14 * dpr));
       { const q = GLOW.getContext('2d'), r = GLOW.width / 2, gr = q.createRadialGradient(r, r, 0, r, r, r);
@@ -3217,15 +3220,14 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
         if (rv <= 0) continue;
         const qx = X / CELL, qy = Y / CELL, x0 = qx | 0, y0 = qy | 0, ax = qx - x0, ay = qy - y0, q = y0 * NW + x0;
         const c = (CF[q] * (1 - ax) + CF[q + 1] * ax) * (1 - ay) + (CF[q + NW] * (1 - ax) + CF[q + NW + 1] * ax) * ay;
-        const a = b.current ? 1 : 0.8, C = b.dot;                              // the current domains at full strength, like the map's worked countries
-        let r = BG[0] + (C[0] - BG[0]) * a, gg = BG[1] + (C[1] - BG[1]) * a, bb = BG[2] + (C[2] - BG[2]) * a;
-        const lift = (b.current ? 0.2 * (0.5 + 0.5 * Math.sin(t * 1.8 - X * 0.012 + Y * 0.006)) : 0) + (c < 0.5 ? 0 : c > 0.8 ? 1 : (c - 0.5) / 0.3) * 0.14;   // a slow pulse running across them, and the weather: both lift the dots toward warm white
+        let [r, gg, bb] = b.dot;
+        const lift = (b.current ? 0.3 * (0.5 + 0.5 * Math.sin(t * 1.8 - X * 0.012 + Y * 0.006)) : 0) + (c < 0.5 ? 0 : c > 0.8 ? 1 : (c - 0.5) / 0.3) * 0.2;   // a slow pulse running across the current domains, and the weather
         r += (WARM[0] - r) * lift; gg += (WARM[1] - gg) * lift; bb += (WARM[2] - bb) * lift;
         for (let n = 0; n < waves.length; n++) {                               // an arrival: a ring runs out, lifting the dots it passes
           const w = waves[n], age = (t - w.t0) / 1.6, rad = 8 + age * 70, dx = X - w.x, dy = Y - w.y;
           if (Math.abs(dx) > rad + 6 || Math.abs(dy) > rad + 6) continue;
           const e = Math.abs(Math.sqrt(dx * dx + dy * dy) - rad);
-          if (e < 6) { const f = (1 - age) ** 1.2 * 0.6 * (1 - e / 6); r += (INK[0] - r) * f; gg += (INK[1] - gg) * f; bb += (INK[2] - bb) * f; }   // toward cream, like the map's rings
+          if (e < 6) { const f = (1 - age) ** 1.2 * 0.6 * (1 - e / 6); r += (WARM[0] - r) * f; gg += (WARM[1] - gg) * f; bb += (WARM[2] - bb) * f; }
         }
         const p = (((rv * 255 + 0.5) | 0) << 24) | ((bb + 0.5) << 16) | ((gg + 0.5) << 8) | (r + 0.5);
         const x = pts[i], y = pts[i + 1];
