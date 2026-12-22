@@ -3057,18 +3057,18 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     const items = [
       { d: 'E-Commerce', code: 'COM', m: 33, base: '#FE1B38', current: true },
       { d: 'Blockchain', code: 'WEB3', m: 32, base: '#5B80FE' },
-      { d: 'UI Assets', code: 'KIT', m: 6, base: '#FF9900', current: true },
-      { d: 'Design System', code: 'DS', m: 6, base: '#8FD3FF' },
-      { d: 'Landing Pages', code: 'LP', m: 6, base: '#09AE8D' },
-      { d: 'AI', code: 'AI', m: 99 / 19, base: '#83C610' },          // set so AI's share reads 5%
-      { d: 'SaaS', code: 'SaaS', m: 5, base: '#E830E8' },            // CRM and cloud products included
-      { d: 'VOD', code: 'VOD', m: 3, base: '#FF5314' },
-      { d: 'Insurtech', code: 'INS', m: 2, base: '#CDB4FF' },
-      { d: 'Game Design', code: 'GAME', m: 2, base: '#00B2D6' },
-      { d: 'Travel Booking', code: 'TRV', m: 1, base: '#0FBD60' },
-      { d: 'Govtech', code: 'GOV', m: 1, base: '#B561FF' },
-      { d: 'Edtech', code: 'EDU', m: 1, base: '#EE2B8C' },
-      { d: 'Beauty Booking', code: 'BTY', m: 1, base: '#F5B800' }
+      { d: 'UI Assets', code: 'KIT', m: 6, base: '#F05300', current: true },
+      { d: 'Design System', code: 'DS', m: 6, base: '#0292C8' },
+      { d: 'Landing Pages', code: 'LP', m: 6, base: '#309D01' },
+      { d: 'AI', code: 'AI', m: 99 / 19, base: '#FB01C9' },          // set so AI's share reads 5%
+      { d: 'SaaS', code: 'SaaS', m: 5, base: '#BA59FE' },            // CRM and cloud products included
+      { d: 'VOD', code: 'VOD', m: 3, base: '#FF3469' },
+      { d: 'Insurtech', code: 'INS', m: 2, base: '#038AF4' },
+      { d: 'Game Design', code: 'GAME', m: 2, base: '#0597A1' },
+      { d: 'Travel Booking', code: 'TRV', m: 1, base: '#689604' },
+      { d: 'Govtech', code: 'GOV', m: 1, base: '#A765FF' },
+      { d: 'Edtech', code: 'EDU', m: 1, base: '#FF298C' },
+      { d: 'Beauty Booking', code: 'BTY', m: 1, base: '#039D52' }
     ];
     const TOTAL = items.reduce((a, b) => a + b.m, 0);
     heatEl.setAttribute('aria-label', 'Product domains as panels, each sized by its share of products: ' + items.map((it) => `${it.d} ${((it.m / TOTAL) * 100).toFixed(1)}%`).join(', ') + '.');
@@ -3078,7 +3078,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     const tint = (c, to, k) => c.map((v, n) => v + (to[n] - v) * k);
     // one text colour on every panel: the page's near-black (.heat-label). So every colour above is bright enough to carry it at WCAG AA, 4.5:1
     // or more (red and blue are lighter tones of the brand colours for that): keep to it when adding or changing one, and keep
-    // panels that touch far apart in hue (their neighbours change with the width). The dots, and all
+    // panels that touch far apart in hue (their neighbours change with the width). Red and blue are fixed; the other twelve sit at the blue's contrast, 5.5:1. The dots, and all
     // that lights them (pulse, weather, rings), are lighter still, so where they run under a title they only add contrast
     for (const it of items) { it.fill = hx(it.base); it.dot = tint(it.fill, WARM, 0.42); it.rim = it.fill.map((v) => Math.round(v * 0.7)).join(','); }
     const SEAM = 8, RADIUS = 7, INSET = 5;            // CSS px: the gap between panels (the small gap), panel corners (--radius-sm), dots kept this far inside the hairline
