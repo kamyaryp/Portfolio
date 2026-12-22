@@ -3047,8 +3047,8 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     (document.fonts?.ready || Promise.resolve()).then(draw);
   }
   // ---- Domains as a heat map, drawn in the map's language: one panel per domain, its area = its share of products. Each panel is a field of
-  // fine dots on the map's even grid over the domain's own colour at full strength, inside a hairline outline (commerce takes Digikala's red,
-  // crypto & Web3 AbanTether's blue, the rest just as saturated, spread round the wheel); the domains I work in now have a cream outline and
+  // fine dots at the map's spacing, centred in each panel, over the domain's own colour at full strength, inside a hairline outline (commerce takes Digikala's red,
+  // crypto & Web3 AbanTether's blue, the rest just as saturated, spread round the wheel); the domains I work in now have
   // the slow pulse of the map's worked countries; a faint weather drifts across. Tiny dashes run the seams between panels on a faint glow, and where one
   // lands a ring runs out through the dots ----
   const heatEl = document.getElementById('bubbles');
@@ -3058,9 +3058,9 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       { d: 'E-Commerce', code: 'COM', m: 33, base: '#FE1B38', current: true },
       { d: 'Blockchain', code: 'WEB3', m: 32, base: '#5B80FE' },
       { d: 'UI Assets', code: 'KIT', m: 6, base: '#FF9900', current: true },
-      { d: 'Design System', code: 'DS', m: 4, base: '#8FD3FF' },      // placed fourth on purpose, ahead of its share
+      { d: 'Design System', code: 'DS', m: 6, base: '#8FD3FF' },
       { d: 'Landing Pages', code: 'LP', m: 6, base: '#09AE8D' },
-      { d: 'AI', code: 'AI', m: 97 / 19, base: '#83C610' },          // set so AI's share reads 5%
+      { d: 'AI', code: 'AI', m: 99 / 19, base: '#83C610' },          // set so AI's share reads 5%
       { d: 'SaaS', code: 'SaaS', m: 5, base: '#E830E8' },            // CRM and cloud products included
       { d: 'VOD', code: 'VOD', m: 3, base: '#FF5314' },
       { d: 'Insurtech', code: 'INS', m: 2, base: '#CDB4FF' },
@@ -3080,18 +3080,18 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
     // or more (red and blue are lighter tones of the brand colours for that): keep to it when adding or changing one, and keep
     // panels that touch far apart in hue (their neighbours change with the width). The dots, and all
     // that lights them (pulse, weather, rings), are lighter still, so where they run under a title they only add contrast
-    for (const it of items) { it.fill = hx(it.base); it.dot = tint(it.fill, WARM, 0.42); it.rim = tint(it.fill, WARM, 0.35).map(Math.round).join(','); }
+    for (const it of items) { it.fill = hx(it.base); it.dot = tint(it.fill, WARM, 0.42); it.rim = it.fill.map((v) => Math.round(v * 0.7)).join(','); }
     const SEAM = 8, RADIUS = 7, INSET = 5;            // CSS px: the gap between panels (the small gap), panel corners (--radius-sm), dots kept this far inside the hairline
     const SPEED = 22, GAP = 200, CELL = 24;           // dashes: CSS px per second (the map's pace) and apart; the weather's grid
     const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     const smooth = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = smooth(x - xi), yf = smooth(y - yi); const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; };
-    const inRR = (x, y, rx, ry, rw, rh, rad) => {
-      if (x < rx || y < ry || x > rx + rw || y > ry + rh) return false;
-      const cx = Math.max(rx + rad, Math.min(x, rx + rw - rad)), cy = Math.max(ry + rad, Math.min(y, ry + rh - rad));
-      return (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad;
-    };
     const rrPath = (q, x, y, w, h, r) => { q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); };
+    // a panel's shape, drawn `inset` device px inside its edge: edges on whole device pixels, and the corner radius shrinks by the inset, so every layer's corners share one centre
+    const panelPath = (q, b, inset, dpr) => {
+      const x0 = Math.round(b.x * dpr), y0 = Math.round(b.y * dpr), x1 = Math.round((b.x + b.w) * dpr), y1 = Math.round((b.y + b.h) * dpr);
+      rrPath(q, x0 + inset, y0 + inset, x1 - x0 - 2 * inset, y1 - y0 - 2 * inset, RADIUS * dpr - inset);
+    };
     const squarify = (vals, x, y, w, h) => {
       const total = vals.reduce((a, b) => a + b, 0), areas = vals.map((v) => (v * w * h) / total), out = [];
       let rect = { x, y, w, h }, row = [], i = 0;
@@ -3164,16 +3164,15 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       tip.className = 'heat-tip';
       tip.setAttribute('role', 'tooltip');
       heatEl.append(tip);
-      // the dots: one grid over the whole floor plan, so every panel's dots line up with the next one's; they run on under the titles
-      const o = Math.floor(GS / 2), list = [], meta = [];
+      // the dots: every panel has its own grid, at one spacing everywhere, centred so opposite margins match; they run on under the titles
+      const list = [], meta = [];
       for (const b of blocks) {
-        for (let y = o + Math.max(0, Math.ceil((b.y * dpr - o) / GS)) * GS; y < (b.y + b.h) * dpr; y += GS) {
-          for (let x = o + Math.max(0, Math.ceil((b.x * dpr - o) / GS)) * GS; x < (b.x + b.w) * dpr; x += GS) {
-            const X = x / dpr, Y = y / dpr;
-            if (!inRR(X, Y, b.x + INSET, b.y + INSET, b.w - 2 * INSET, b.h - 2 * INSET, RADIUS - 2)) continue;
-            list.push(x, y); meta.push(b.i, X, Y);
-          }
-        }
+        const fit = (from, to) => {                                             // the first dot and how many, along one side, in device px
+          const a = Math.round(from * dpr), room = Math.round(to * dpr) - a, n = Math.floor((room - 2 * INSET * dpr - D) / GS) + 1;
+          return [a + Math.floor((room - ((n - 1) * GS + D)) / 2), n];
+        };
+        const [sx, nx] = fit(b.x, b.x + b.w), [sy, ny] = fit(b.y, b.y + b.h);
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = sx + i * GS, y = sy + j * GS; list.push(x, y); meta.push(b.i, x / dpr, y / dpr); }
       }
       pts = Int32Array.from(list); PM = Float32Array.from(meta);
       NW = Math.ceil(W / CELL) + 2; CF = new Float32Array(NW * (Math.ceil(H / CELL) + 2));
@@ -3186,19 +3185,19 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
         if (b.x > 0) wire(b, b.x - m, Math.max(0, b.y - m), b.x - m, Math.min(H, b.y + b.h + m), 21);
       }
       // the hairlines never change: drawn once here, stamped over the dots every frame
+      const HAIR = Math.max(1, Math.round(dpr));   // the hairline, in whole device px
       LINES = document.createElement('canvas'); LINES.width = cv.width; LINES.height = cv.height;
       { const q = LINES.getContext('2d'); q.lineWidth = dpr;
         q.strokeStyle = `rgba(${INK},0.08)`; q.beginPath();                    // the seam wires, as faint as the map's mesh
         for (const w of wires) { const [[ax, ay], [bx, by]] = w.P, h = ay === by; q.moveTo((ax + (h ? 0 : 0.5)) * dpr, (ay + (h ? 0.5 : 0)) * dpr); q.lineTo((bx + (h ? 0 : 0.5)) * dpr, (by + (h ? 0.5 : 0)) * dpr); }
         q.stroke();
-        for (const b of blocks) {                                               // the outlines: a lighter tone of the panel; the current domains in cream, like the worked borders
-          q.strokeStyle = b.current ? `rgb(${INK})` : `rgb(${b.rim})`; q.beginPath();
-          rrPath(q, (b.x + 0.5) * dpr, (b.y + 0.5) * dpr, (b.w - 1) * dpr, (b.h - 1) * dpr, RADIUS * dpr); q.stroke();
+        for (const b of blocks) {                                               // the outlines: a deeper tone of the panel's own colour, no white in it
+          q.fillStyle = `rgb(${b.rim})`; q.beginPath(); panelPath(q, b, 0, dpr); panelPath(q, b, HAIR, dpr); q.fill('evenodd');   // the band between two concentric shapes
         } }
       // under the dots, each panel is filled solid with its colour
       WASH = document.createElement('canvas'); WASH.width = cv.width; WASH.height = cv.height;
       { const q = WASH.getContext('2d');
-        for (const b of blocks) { q.fillStyle = `rgb(${b.fill.map(Math.round)})`; q.beginPath(); rrPath(q, b.x * dpr, b.y * dpr, b.w * dpr, b.h * dpr, RADIUS * dpr); q.fill(); } }
+        for (const b of blocks) { q.fillStyle = `rgb(${b.fill.map(Math.round)})`; q.beginPath(); panelPath(q, b, HAIR / 2, dpr); q.fill(); } }   // ends under the middle of the hairline, so no fill shows outside it
       DOTS = document.createElement('canvas'); DOTS.width = cv.width; DOTS.height = cv.height;
       GLOW = document.createElement('canvas'); GLOW.width = GLOW.height = Math.max(2, Math.round(14 * dpr));
       { const q = GLOW.getContext('2d'), r = GLOW.width / 2, gr = q.createRadialGradient(r, r, 0, r, r, r);
@@ -3272,7 +3271,7 @@ for (const k in PFX.PAL) if (PFX.PAL[k].length < 8) PFX.PAL[k].push('#ffffff');
       const b = blocks.find((q) => q.small && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
       if (!b) { tip.classList.remove('is-on'); return; }
       tip.innerHTML = b.tip;
-      tip.style.setProperty('--c', `rgb(${b.rim})`);
+      tip.style.setProperty('--c', b.base);
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.max(0, Math.min(cr.width - tw, x - tw / 2)) + 'px';
       tip.style.top = Math.max(0, y - th - 14) + 'px';
