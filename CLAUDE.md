@@ -30,7 +30,7 @@ No build step, no dependencies: everything lives in `index.html` (styles and scr
 - Type: General Sans (Fontshare, 300/400/500) for display/body; Commit Mono (self-hosted, `fonts/`) for labels, tags, card titles, durations.
   The `Geist*` files in `fonts/` are no longer used.
 - Typography rules live in the block `/* ---------- Typography, after aonnoysengupta.com ---------- */` at the end of `<style>`; it overrides earlier rules.
-- **Casing:** no `text-transform` anywhere; text shows exactly as written in the source (Title Case card titles, "Tehran, on-site", etc.).
+- **Casing:** no `text-transform` anywhere; text shows exactly as written in the source. **Every label is Title Case**: titles, headings, tags, facts, buttons, links, captions, table heads, chips ("Tehran, On-Site", "View Case Study", "Q-Commerce"; both halves of a hyphenated word; small words like of/for/in/the stay lowercase unless first or last). Full sentences, descriptions and the personas' bullet phrases stay in sentence case. Brands keep their own spelling (monday.com, algoriddim).
 - Card titles read like code comments (`// Users Reached`).
 - About cards are solid `--bg` with `--shadow-soft` (the old backdrop-blur glass was removed: it left a dark rim).
 
